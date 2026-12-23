@@ -179,11 +179,10 @@ test("项目：社区健康文件与 Issue/PR 模板齐全", () => {
   assert.match(readFileSync(join(ROOT, "SECURITY.md"), "utf8"), /security\/advisories\/new/);
 });
 
-test("项目：CI 覆盖多个 Node 版本与三个操作系统", () => {
+test("项目：CI 覆盖 Ubuntu 多 Node 版本与 Windows", () => {
   const ci = readFileSync(join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
   for (const v of ["22", "24", "26"]) assert.match(ci, new RegExp(`\\b${v}\\b`));
   assert.match(ci, /ubuntu-latest/);
   assert.match(ci, /windows-latest/);
-  assert.match(ci, /macos-15/);
   assert.match(ci, /npm run test:pack/);
 });

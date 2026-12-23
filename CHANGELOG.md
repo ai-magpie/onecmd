@@ -7,7 +7,6 @@
 ### Fixed
 
 - 修复 `tests/sync.test.mjs` 中 `targetDir` / `stateFilePath` 断言硬编码 POSIX 路径导致 Windows CI 失败的问题；测试改用 `path.join` / `resolve`，跨平台一致。
-- CI 的 macOS 作业改用 `macos-15` runner 标签：`macos-latest` 作业长时间停留在 queued 状态，`macos-15` 可正常调度并通过测试。
 - 补充首次发布引导说明：npm 目前不支持为尚不存在的包配置 Trusted Publisher，`0.3.1` 是建议通过 `RELEASING.md` 手动引导首次发布的版本；`0.3.0` 准备期间因上述 Windows 测试问题未发布到 npm，标签保留作历史记录。
 
 ## [0.3.0] - 2026-12-23
@@ -34,7 +33,7 @@
 
 - 项目定位改为「模板优先」：README 顶部先给出 `Use this template` / fork 的定制路径，其次才是直接安装 CLI。
 - `package.json` 补齐 `repository`、`homepage`、`bugs`、`keywords`、`author`、`publishConfig` 等开源元数据；版本号唯一来源为 `package.json`，移除 `onecmd.toml` 中重复的 `repo.version`。
-- Node 最低版本提升至 **22**（Node 20 已结束生命周期）；CI 覆盖 Node 22 / 24 / 26，并增加 Windows 与 macOS 作业。
+- Node 最低版本提升至 **22**（Node 20 已结束生命周期）；CI 覆盖 Ubuntu 上的 Node 22 / 24 / 26，并增加 Windows（Node 24）作业；macOS 由维护者在本地用 `npm run check` 验证（托管 macOS runner 在发布时长时间排队）。
 - CI 中的 GitHub Actions 全部固定到完整 commit SHA，由 Dependabot 每周跟进更新。
 - `scripts/lint.mjs` 的规则抽取到 `src/lint.mjs`，便于独立单测；目录检查与命令行入口保留在脚本中。
 - README 增加卸载/回滚、安全模型、`doctor`、`new`、`search`、发布流程与贡献入口的说明。

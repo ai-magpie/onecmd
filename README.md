@@ -319,7 +319,7 @@ npm run site        # 生成可搜索的静态文档站到 site/（不提交，�
 - [x] 模板优先定位：贡献指南、治理文件、issue/PR 模板、Dependabot
 - [x] 安全加固：`context` 只读白名单、注入用例测试、`SECURITY.md`
 - [x] 发布闭环：版本单一来源、CHANGELOG、npm Trusted Publishing + provenance、pack 冒烟测试
-- [x] 质量保障：lint 规则单测、五目标 golden 快照、Node 22/24/26 × Linux/Windows/macOS CI
+- [x] 质量保障：lint 规则单测、五目标 golden 快照、Node 22/24/26（Ubuntu）与 Node 24（Windows）CI
 - [x] 更多子命令：`search` / `uninstall` / `doctor` / `new`
 - [x] 可搜索的静态文档站（GitHub Pages 工作流）
 - [ ] `archive` 等后续子命令、更多目标工具与社区维护者

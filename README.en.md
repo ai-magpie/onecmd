@@ -289,7 +289,7 @@ Adding categories/groups, renaming or removing commands, and changing frontmatte
 - [x] Template-first positioning: contributing guide, governance files, issue/PR templates, Dependabot
 - [x] Security hardening: read-only `context` allow-list, injection tests, `SECURITY.md`
 - [x] Release pipeline: single version source, CHANGELOG, npm Trusted Publishing + provenance, pack smoke test
-- [x] Quality gates: lint rule unit tests, five-target golden snapshots, Node 22/24/26 × Linux/Windows/macOS CI
+- [x] Quality gates: lint rule unit tests, five-target golden snapshots, Node 22/24/26 on Ubuntu and Node 24 on Windows CI
 - [x] More subcommands: `search` / `uninstall` / `doctor` / `new`
 - [x] Searchable static docs site (GitHub Pages workflow)
 - [ ] `archive` and other future subcommands, more target tools, and community maintainers
