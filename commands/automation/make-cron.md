@@ -17,7 +17,7 @@ tags: [automation, cron, systemd, launchd]
 
 ## Inputs
 - 频率与任务：{{args}}（`schedule` 必填）
-- 平台：{{2}}（可选，Linux 默认 systemd timer 或 cron，macOS 默认 launchd）
+- 平台：`platform` 可选，Linux 默认 systemd timer 或 cron，macOS 默认 launchd
 
 ## Steps
 1. 确认任务：执行的命令或脚本绝对路径、运行用户、工作目录、环境变量、超时与并发策略。

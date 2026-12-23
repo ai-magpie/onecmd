@@ -17,7 +17,7 @@ tags: [automation, github-actions, ci]
 
 ## Inputs
 - 工作流目标：{{args}}（`goal` 必填）
-- 技术栈与版本：{{2}}（可选，默认从仓库文件推断，如 package.json / go.mod）
+- 技术栈与版本：`stack` 可选，默认从仓库文件推断（如 package.json / go.mod）
 
 ## Steps
 1. 推断或确认项目信息：包管理器、锁文件、测试命令、构建产物、默认分支。

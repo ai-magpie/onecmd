@@ -16,8 +16,7 @@ tags: [automation, config, nginx, docker, systemd]
 按用户场景生成一份可直接使用、带注释的服务配置文件，并说明如何校验语法与生效。
 
 ## Inputs
-- 配置类型：{{1}}（`kind` 必填）
-- 具体参数：{{2}}（可选，缺失项先列出来问或标注占位符）
+- 配置类型与参数：{{args}}（`kind` 必填，如 nginx 反向代理 / docker-compose / systemd 服务；`detail` 可选，端口、域名、镜像、路径、用户等）
 
 ## Steps
 1. 确认场景与约束：操作系统、端口、域名、证书路径、运行用户、数据目录、资源限制。

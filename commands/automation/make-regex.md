@@ -17,7 +17,7 @@ tags: [automation, regex]
 
 ## Inputs
 - 匹配需求：{{args}}（`need` 必填）
-- 方言：{{2}}（可选，默认 JavaScript；`rg` 用 Rust/PCRE，`grep -P` 用 PCRE）
+- 方言：`flavor` 可选，默认 JavaScript；`rg` 用 Rust/PCRE，`grep -P` 用 PCRE
 
 ## Steps
 1. 明确匹配目标：要整行匹配还是提取片段、是否多行、是否忽略大小写、是否全局替换。

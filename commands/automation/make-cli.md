@@ -17,7 +17,7 @@ tags: [automation, cli, script]
 
 ## Inputs
 - 需求描述：{{args}}（`need` 必填）
-- 实现语言：{{2}}（可选，默认 Node，零依赖优先）
+- 实现语言：`stack` 可选，默认 Node，零依赖优先
 
 ## Steps
 1. 明确输入输出：位置参数、选项、默认值、输出位置、是否支持 dry-run。

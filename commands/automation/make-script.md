@@ -17,7 +17,7 @@ tags: [automation, script, bash, python]
 
 ## Inputs
 - 重复操作描述：{{args}}（`task` 必填）
-- 期望语言：{{2}}（可选，默认 macOS/Linux 用 bash，复杂逻辑用 Python）
+- 期望语言：`shell` 可选，默认 macOS/Linux 用 bash，复杂逻辑用 Python
 - 环境线索：操作系统、涉及目录、已有工具
 
 ## Steps
