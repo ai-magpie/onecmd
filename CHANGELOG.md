@@ -7,6 +7,7 @@
 ### Fixed
 
 - 修复 `tests/sync.test.mjs` 中 `targetDir` / `stateFilePath` 断言硬编码 POSIX 路径导致 Windows CI 失败的问题；测试改用 `path.join` / `resolve`，跨平台一致。
+- CI 的 macOS 作业改用 `macos-15` runner 标签：`macos-latest` 作业长时间停留在 queued 状态，`macos-15` 可正常调度并通过测试。
 - 补充首次发布引导说明：npm 目前不支持为尚不存在的包配置 Trusted Publisher，`0.3.1` 是建议通过 `RELEASING.md` 手动引导首次发布的版本；`0.3.0` 准备期间因上述 Windows 测试问题未发布到 npm，标签保留作历史记录。
 
 ## [0.3.0] - 2026-12-23

@@ -105,7 +105,7 @@
 
 - npm 发布后 **不能覆盖已发布的版本号**。发现问题时修复并发布新的 patch 版本（例如 `0.4.1`）。
 - 若发布工作流因 npm 侧配置失败，不要临时在本地用长期 token 直接发布绕过规范；先修复 Trusted Publisher 配置与 `NPM_PUBLISH_ENABLED`，再重新运行失败的工作流。只有在**首次发布引导**这一种情况下才手动 `npm publish`。
-- 若标签打错而尚未推送：删除本地标签（`git tag -d vX.Y.Z`）后重新打。**已推送的标签不要强行移动**，应发布新版本。
+- 若标签打错且**尚未发布到 npm、也未对外公告**：可以删除远端与本地标签（`git push origin :refs/tags/vX.Y.Z`、`git tag -d vX.Y.Z`）、重新打标签并重建 GitHub Release，建议在 CHANGELOG 中如实记录。**一旦版本已发布到 npm 或已公告，标签不要强行移动**，应发布新版本。
 - GitHub Release 说明可以随时编辑，但请不要修改已发布版本 `CHANGELOG.md` 历史小节的含义；如需更正可追加说明。
 
 ## 发布检查清单
