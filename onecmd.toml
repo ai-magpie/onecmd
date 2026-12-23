@@ -6,8 +6,10 @@ name = "onecmd"
 version = "0.1.0"
 schema = "schema/command.schema.json"
 
+# 缺省同步目标：只写全局目录（~/.claude、~/.codex、~/.gemini）
+# 项目级目标 cursor / copilot 需要显式指定：--target cursor,copilot 或 --target all
 [sync]
-targets = ["claude", "codex", "cursor", "copilot", "gemini"]
+targets = ["claude", "codex", "gemini"]
 
 [groups]
 dev = ["git", "code", "debug", "ops", "data", "docs"]

@@ -17,3 +17,5 @@ jobs:
           node-version: "20"
       - name: Lint commands
         run: node scripts/lint.mjs --check-index
+      - name: Run tests
+        run: node --test

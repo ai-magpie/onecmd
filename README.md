@@ -2,7 +2,7 @@
 
 **个人命令库**：把"反复对 AI 说的那段话"沉淀成一个 Markdown 文件，一个文件解决一类问题。
 
-6 个群组、18 个小类、**131 条**开箱即用的命令，覆盖研发、办公、孩子学习、股票投资、电脑磁盘与本机环境、思考决策。不依赖任何运行时，克隆下来就能用。
+6 个群组、18 个小类、**131 条**开箱即用的命令，覆盖研发、办公、孩子学习、股票投资、电脑磁盘与本机环境、思考决策。命令本身是纯 Markdown，不依赖任何运行时；同步 CLI 只需 Node ≥ 20，零第三方依赖。
 
 它不是又一个 prompt 合集，而是**你自己那一份**：按需启用、可裁剪、可校验、可长期维护。
 
@@ -39,28 +39,47 @@ onecmd 的做法：
 ```bash
 git clone git@github.com:ai-magpie/onecmd.git
 cd onecmd
-node scripts/lint.mjs        # 校验 131 条命令（零依赖，Node >= 20）
+node scripts/lint.mjs               # 校验 131 条命令（零依赖，Node >= 20）
+node bin/onecmd.mjs sync --dry-run  # 先看会写哪些文件
+node bin/onecmd.mjs sync            # 编译并同步到 claude / codex / gemini
 ```
 
-命令是纯 Markdown 文件，同步 CLI 落地前可以直接复制到工具的命令目录：
+想直接敲 `onecmd`，在仓库目录执行一次 `npm link` 即可。
+
+## 同步到各工具：`onecmd sync`
+
+源文件只有一份，`onecmd sync` 把它编译成各家格式、写到各家认的目录，并用 `~/.onecmd/state.json` 记住上次生成了什么。
+
+| 目标 | 放置位置 | 作用域 | 格式要点 |
+|---|---|---|---|
+| `claude` | `~/.claude/commands/<小类>/<name>.md` | 全局 | 保留小类命名空间；`description` + `argument-hint`；`context` 用 `` !`cmd` `` 直接注入 |
+| `codex` | `~/.codex/prompts/<name>.md` | 全局 | 扁平；`description` + `argument-hint`；`context` 改为让模型先只读执行 |
+| `gemini` | `~/.gemini/commands/<name>.toml` | 全局 | 扁平；`description` + `prompt = """..."""`；参数为 `{{args}}` |
+| `cursor` | `.cursor/commands/<name>.md` | 项目 | 纯 Markdown，无 frontmatter；`$ARGUMENTS` |
+| `copilot` | `.github/prompts/<name>.prompt.md` | 项目 | frontmatter 只有 `description`；参数为 `${input:args}` |
+
+缺省只同步全局目标 `claude, codex, gemini`（见 `onecmd.toml` 的 `[sync]`）；`cursor` / `copilot` 是项目级目录，需要显式指定 `--target cursor,copilot` 或 `--target all`。
 
 ```bash
-# Claude Code：保留小类作为命名空间
-mkdir -p ~/.claude/commands && cp -R commands/* ~/.claude/commands/
-
-# Codex：需要扁平放置，按需选几个小类
-mkdir -p ~/.codex/prompts && cp commands/git/*.md commands/code/*.md ~/.codex/prompts/
+onecmd sync --profile work-laptop          # 按 profile 选群组（work-laptop / home / everything）
+onecmd sync --group dev --category git     # 只同步某群组 / 某小类
+onecmd sync --target claude --dry-run      # 只看计划，不落盘
+onecmd sync --check                        # CI / 脚本用：有差异时退出码为 1
+onecmd sync --prune                        # 清理上次生成、这次不再选中的文件（本地改过的保留）
+onecmd sync --force                        # 覆盖被本地改过的生成文件
+onecmd sync --dest claude=/tmp/commands    # 临时覆盖某目标的输出目录
 ```
 
-| 目标 | 放置位置 |
-|---|---|
-| Claude Code | `~/.claude/commands/<小类>/<name>.md` |
-| Codex CLI | `~/.codex/prompts/<name>.md` |
-| Cursor | `.cursor/commands/<name>.md` |
-| GitHub Copilot | `.github/prompts/<name>.prompt.md` |
-| Gemini CLI | `~/.gemini/commands/<name>.toml` |
+同步有四种动作：`+ 创建`、`~ 更新`（文件仍是上次生成的内容）、`未变`、`! 冲突`（文件被本地改过，默认跳过，确认后加 `--force`）。`--prune` 只删除内容仍与上次生成一致的文件，本地改过的会保留并提示。
 
-不同工具的 frontmatter 字段与参数语法略有差异（`$ARGUMENTS` / `{{args}}` / `${input:...}`），详见 [`docs/spec.md`](docs/spec.md#7-手动安装到各工具)。一键适配各家的 `onecmd sync` 在路线图中。
+其他子命令：
+
+```bash
+onecmd list --group dev --category git   # 列命令，支持 --profile / --json
+onecmd show commit --target codex        # 看某条命令编译后的样子
+onecmd show commit --render "强调并发修复"  # 渲染成可直接粘贴的纯文本提示词
+onecmd lint                              # 校验命令库
+```
 
 ## 一条命令长什么样
 
@@ -108,13 +127,19 @@ onecmd/
 │   ├── invest/ portfolio/                      # invest 投资
 │   ├── disk/ files/ env/                       # system 电脑
 │   └── thinking/ meta/                         # meta 元与思维
-├── onecmd.toml            # 群组、profile、护栏关键词
-├── schema/command.schema.json
+├── onecmd.toml            # 群组、profile、同步目标、护栏关键词
+├── bin/onecmd.mjs         # CLI：sync / list / show / lint
+├── src/                   # 编译器与同步引擎（零依赖 ESM）
+│   ├── toml.mjs frontmatter.mjs config.mjs commands.mjs
+│   └── render.mjs compile.mjs sync.mjs
 ├── scripts/lint.mjs       # 校验 + 生成目录（零依赖）
+├── tests/                 # node --test 测试
+├── schema/command.schema.json
 ├── docs/
-│   ├── spec.md            # 命令文件规范
+│   ├── spec.md            # 命令文件规范与编译规则
 │   ├── taxonomy.md        # 群组与小类
 │   └── catalog.md         # 自动生成的完整命令目录
+├── package.json
 └── .github/workflows/ci.yml
 ```
 
@@ -135,8 +160,9 @@ onecmd/
 ## 路线图
 
 - [x] 131 条命令 + 规范 + JSON Schema + lint + CI
-- [ ] `onecmd` CLI：`list` / `search` / `show` / `new` / `sync` / `doctor` / `archive`
-- [ ] 编译目标：Claude Code、Codex、Cursor、Copilot、Gemini CLI
+- [x] `onecmd` CLI 第一版：`sync` / `list` / `show` / `lint`
+- [x] 编译目标：Claude Code、Codex、Cursor、Copilot、Gemini CLI
+- [ ] 其余子命令：`search` / `new` / `doctor` / `archive`
 - [ ] 快照测试与模板仓库
 - [ ] 预留群组：`life`（旅行 / 健康 / 居家 / 购物）、`system/privacy`
 

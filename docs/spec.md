@@ -104,19 +104,40 @@ JSON Schema 见 [`schema/command.schema.json`](../schema/command.schema.json)。
 - 多文件资源，或需要按需加载大量参考资料
 - 希望 Agent 自动判断何时使用，而不是由人显式调用
 
-## 6. 校验与目录
+## 6. 校验、测试与目录
 
 ```bash
 node scripts/lint.mjs               # 校验全部命令
 node scripts/lint.mjs --index       # 校验并重新生成 docs/catalog.md
 node scripts/lint.mjs --check-index # CI 用：校验并确认目录是最新的
+node --test                         # 运行编译器与同步引擎测试
 ```
 
 lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名唯一。
 
-## 7. 手动安装到各工具
+## 7. 编译与同步（`onecmd sync`）
 
-命令是纯 Markdown 文件，CLI 同步工具落地前可以直接复制：
+源文件只有一份，`onecmd sync` 负责把它翻译成各工具格式并写入对应目录；状态记录在 `~/.onecmd/state.json`，按 `<target>:<输出目录>` 记录每个生成文件的哈希与来源命令。
+
+| 目标 | 放置位置 | 作用域 | 参数风格 | `context` 注入 |
+|---|---|---|---|---|
+| Claude Code | `~/.claude/commands/<小类>/<name>.md` | 全局 | `$ARGUMENTS` / `$1` | `shell`：`` !`cmd` `` 直接注入输出 |
+| Codex CLI | `~/.codex/prompts/<name>.md` | 全局 | `$ARGUMENTS` / `$1` | `instruction`：提示模型先只读执行 |
+| Cursor | `.cursor/commands/<name>.md` | 项目 | `$ARGUMENTS` / `$1` | `instruction` |
+| GitHub Copilot | `.github/prompts/<name>.prompt.md` | 项目 | `${input:args}` / `${input:argN}` | `instruction` |
+| Gemini CLI | `~/.gemini/commands/<name>.toml` | 全局 | `{{args}}` | `instruction` |
+
+编译规则：
+
+- frontmatter：Claude / Codex 写 `description` 与 `argument-hint`；Copilot 只写 `description`；Cursor 不带 frontmatter；Gemini 写成 `description` + `prompt = """..."""`（转义反斜杠与三引号）。
+- `targets` 字段可把单条命令限制到部分目标，未列出的目标跳过。
+- `shell` 模式把 `context` 渲染成 `## 现场数据` 段并直接注入命令输出；`instruction` 模式渲染为"先只读执行以下命令"的说明。
+- 增量同步四种动作：`create`、`update`（磁盘内容仍是上次生成的内容）、`unchanged`、`conflict`（被本地改过，默认跳过，`--force` 覆盖）。
+- `--prune` 清理上次生成、本次不再选中的文件，只删内容仍与上次生成一致的；本地改过的保留并继续记录。
+- `--dry-run` / `--check` 不写任何文件；`--check` 在存在创建、更新、覆盖、冲突或待清理项时退出码为 1。
+- `--profile`、`--group`、`--category` 过滤命令；`--dest target=dir`、`--home`、`--cwd` 覆盖目录。
+
+命令是纯 Markdown 文件，不依赖 CLI 也可以手动复制：
 
 | 目标 | 放置位置 | 说明 |
 |---|---|---|
@@ -126,4 +147,4 @@ lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件�
 | GitHub Copilot | `.github/prompts/<name>.prompt.md` | 注意扩展名 |
 | Gemini CLI | `~/.gemini/commands/<name>.toml` | 需转成 TOML 的 `prompt` 字段 |
 
-各家格式仍在演进，以最新官方文档为准。`{{args}}`、`context` 注入等差异由未来的 `onecmd sync` 统一处理。
+各家格式仍在演进，以最新官方文档为准；`onecmd sync` 的目标适配集中在 `src/compile.mjs`，调整时只改这一处。

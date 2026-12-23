@@ -1,0 +1,29 @@
+{
+  "name": "@ai-magpie/onecmd",
+  "version": "0.2.0",
+  "description": "个人命令库：一个文件解决一类问题，编译到 Claude Code / Codex / Cursor / Copilot / Gemini CLI",
+  "type": "module",
+  "bin": {
+    "onecmd": "bin/onecmd.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "commands",
+    "schema",
+    "onecmd.toml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "node scripts/lint.mjs --check-index",
+    "index": "node scripts/lint.mjs --index",
+    "test": "node --test",
+    "sync:dry": "node bin/onecmd.mjs sync --dry-run"
+  },
+  "license": "MIT"
+}
