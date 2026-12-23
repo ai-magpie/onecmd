@@ -8,7 +8,7 @@ import {
   mkdirSync,
   statSync
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { loadConfig } from "../src/config.mjs";
 import { loadCommands } from "../src/commands.mjs";
 import {
@@ -294,13 +294,14 @@ test("resolveTargets 处理默认值、all 与错误", () => {
 });
 
 test("targetDir 解析默认目录与 --dest 覆盖", () => {
-  const home = "/tmp/fake-home";
-  const cwd = "/tmp/fake-project";
-  assert.equal(targetDir("claude", { home, cwd }), "/tmp/fake-home/.claude/commands");
-  assert.equal(targetDir("codex", { home, cwd }), "/tmp/fake-home/.codex/prompts");
-  assert.equal(targetDir("gemini", { home, cwd }), "/tmp/fake-home/.gemini/commands");
-  assert.equal(targetDir("cursor", { home, cwd }), "/tmp/fake-project/.cursor/commands");
-  assert.equal(targetDir("copilot", { home, cwd }), "/tmp/fake-project/.github/prompts");
-  assert.equal(targetDir("claude", { home, cwd, dest: { claude: "/tmp/out" } }), "/tmp/out");
-  assert.equal(stateFilePath(home), "/tmp/fake-home/.onecmd/state.json");
+  const home = join("/tmp", "fake-home");
+  const cwd = join("/tmp", "fake-project");
+  const out = join("/tmp", "out");
+  assert.equal(targetDir("claude", { home, cwd }), resolve(join(home, ".claude", "commands")));
+  assert.equal(targetDir("codex", { home, cwd }), resolve(join(home, ".codex", "prompts")));
+  assert.equal(targetDir("gemini", { home, cwd }), resolve(join(home, ".gemini", "commands")));
+  assert.equal(targetDir("cursor", { home, cwd }), resolve(join(cwd, ".cursor", "commands")));
+  assert.equal(targetDir("copilot", { home, cwd }), resolve(join(cwd, ".github", "prompts")));
+  assert.equal(targetDir("claude", { home, cwd, dest: { claude: out } }), resolve(out));
+  assert.equal(stateFilePath(home), join(home, ".onecmd", "state.json"));
 });
