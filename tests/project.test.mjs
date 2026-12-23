@@ -184,6 +184,6 @@ test("项目：CI 覆盖多个 Node 版本与三个操作系统", () => {
   for (const v of ["22", "24", "26"]) assert.match(ci, new RegExp(`\\b${v}\\b`));
   assert.match(ci, /ubuntu-latest/);
   assert.match(ci, /windows-latest/);
-  assert.match(ci, /macos-latest/);
+  assert.match(ci, /macos-15/);
   assert.match(ci, /npm run test:pack/);
 });
