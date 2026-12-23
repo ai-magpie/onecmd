@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ai-magpie/onecmd/schema/command.schema.json",
+  "title": "onecmd command frontmatter",
+  "description": "命令文件 frontmatter 的约束。正文必须按顺序包含 Task / Inputs / Steps / Output / Guardrails 五个二级标题，由 scripts/lint.mjs 校验。",
+  "type": "object",
+  "required": ["name", "title", "description", "tags"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "与文件名一致，小写字母、数字与连字符，全局唯一"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "给人看的短标题"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "一句话说明解决什么问题，用于命令列表与目标工具的描述位"
+    },
+    "args": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "命名参数，最多 3 个",
+      "items": {
+        "type": "object",
+        "required": ["name", "required", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "required": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    },
+    "context": {
+      "type": "array",
+      "description": "需要注入的现场数据命令，仅允许只读命令",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "targets": {
+      "type": "array",
+      "description": "仅同步到部分目标时声明",
+      "items": { "type": "string", "enum": ["claude", "codex", "cursor", "copilot", "gemini"] }
+    }
+  }
+}

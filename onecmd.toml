@@ -1,0 +1,38 @@
+# onecmd 配置：群组、同步目标与护栏规则
+# 群组是启用与同步单位，小类才是目录：commands/<category>/<name>.md
+
+[repo]
+name = "onecmd"
+version = "0.1.0"
+schema = "schema/command.schema.json"
+
+[sync]
+targets = ["claude", "codex", "cursor", "copilot", "gemini"]
+
+[groups]
+dev = ["git", "code", "debug", "ops", "data", "docs"]
+work = ["office", "writing", "career"]
+learning = ["kid", "learn"]
+invest = ["invest", "portfolio"]
+system = ["disk", "files", "env"]
+meta = ["thinking", "meta"]
+
+[group_titles]
+dev = "研发"
+work = "办公"
+learning = "学习"
+invest = "投资"
+system = "电脑"
+meta = "元与思维"
+
+# 同步到不同设备时，只启用对应群组
+[profiles]
+work-laptop = ["dev", "work", "meta"]
+home = ["learning", "invest", "system", "meta", "work"]
+everything = ["*"]
+
+# 群组级护栏关键词：lint 会检查每条命令的 Guardrails 是否包含
+[guardrails]
+invest = ["不构成投资建议"]
+kid = ["不代写"]
+disk = ["只读"]

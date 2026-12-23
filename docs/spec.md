@@ -1,0 +1,129 @@
+# 命令文件规范
+
+一条命令 = 一个 Markdown 文件，放在 `commands/<小类>/<name>.md`。
+文件名即命令名，全局唯一，调用时就是 `/commit`、`/polish` 这样的短名字。
+
+---
+
+## 1. 文件结构
+
+```markdown
+---
+name: commit
+title: 生成并执行一次提交
+description: 按仓库现有风格生成提交信息并提交暂存区改动
+args:
+  - name: hint
+    required: false
+    description: 额外意图说明，例如强调修复了并发问题
+tags: [git, daily]
+context:
+  - "git diff --staged --stat"
+  - "git diff --staged"
+---
+
+## Task
+…
+
+## Inputs
+…
+
+## Steps
+…
+
+## Output
+…
+
+## Guardrails
+…
+```
+
+## 2. Frontmatter 字段
+
+| 字段 | 必填 | 约束 | 说明 |
+|---|---|---|---|
+| `name` | 是 | `^[a-z][a-z0-9-]*$`，与文件名一致 | 命令名，全局唯一 |
+| `title` | 是 | ≤ 30 字符 | 给人看的短标题 |
+| `description` | 是 | ≤ 80 字符 | 一句话说明解决什么问题，用于命令列表与目标工具的描述位 |
+| `args` | 否 | ≤ 3 个 | 命名参数：`name` / `required` / `description` |
+| `tags` | 是 | 至少 1 个 | 检索与分组用，小写连字符 |
+| `context` | 否 | 仅只读命令 | 需要注入的现场数据，如 `git diff`、`df -h` |
+| `targets` | 否 | `claude` `codex` `cursor` `copilot` `gemini` | 仅同步到部分目标时声明 |
+
+JSON Schema 见 [`schema/command.schema.json`](../schema/command.schema.json)。
+
+### 模板变量
+
+| 变量 | 含义 |
+|---|---|
+| `{{args}}` | 用户传入的全部参数原文 |
+| `{{1}}` `{{2}}` | 位置参数 |
+| `{{input}}` | 管道或粘贴的输入内容 |
+
+编译器负责把变量翻译成目标工具的语法（如 Claude Code 的 `$ARGUMENTS`、Gemini CLI 的 `{{args}}`）。
+
+### context 白名单
+
+`context` 里只允许只读命令，避免命令在"准备阶段"就改动系统。当前允许的前缀：
+
+`git status` · `git diff` · `git log` · `git branch` · `git tag` · `git reflog` · `git show` · `git rev-parse` · `git ls-files` · `git blame` · `df` · `du` · `ls` · `pwd`
+
+## 3. 正文五段
+
+标题固定为英文，顺序不可变，内容语言随意；正文中不允许再出现其他二级标题或一级标题。
+
+| 段落 | 写什么 | 判断标准 |
+|---|---|---|
+| `## Task` | 这条命令要完成的一件事 | 一句话能说清，不出现"顺便" |
+| `## Inputs` | 用户给什么、现场注入什么、缺省怎么处理 | 每个输入都有来源 |
+| `## Steps` | 按顺序可执行的步骤，含判断分支 | 换一个人照着也能做 |
+| `## Output` | 输出长什么样、分几段、多长 | 形状固定，可直接使用 |
+| `## Guardrails` | 不能做什么、什么时候停下、需要确认什么 | 至少有一条边界 |
+
+**为什么较真**：`Output` 是输出契约，`Guardrails` 是停止条件。没有这两段，命令就退化成一段碰运气的提示词。
+
+## 4. 红线
+
+- 正文 ≤ 80 行（不含 frontmatter）
+- 参数 ≤ 3 个，`description` ≤ 80 字符
+- 一个文件只解决一类问题；超限就拆分，或升级为 skill
+- 正文禁止出现破坏性命令：递归强制删除、`DROP TABLE/DATABASE`、`push --force`、`--no-verify`
+- 属于以下群组的命令，Guardrails 必须包含对应表述：
+
+| 群组 | 必须包含 | 原因 |
+|---|---|---|
+| `invest` | 不构成投资建议 | 只做研究与纪律工具，不给买卖指令 |
+| `kid` | 不代写 | 引导学习，不替孩子完成作业 |
+| `disk` | 只读 | 磁盘类命令只出报告与方案，不直接删改 |
+
+## 5. 什么该升级为 skill
+
+命令需要以下任意一项时，不要再往文件里塞，改为做成 skill：
+
+- 附带脚本、模板、数据文件
+- 多文件资源，或需要按需加载大量参考资料
+- 希望 Agent 自动判断何时使用，而不是由人显式调用
+
+## 6. 校验与目录
+
+```bash
+node scripts/lint.mjs               # 校验全部命令
+node scripts/lint.mjs --index       # 校验并重新生成 docs/catalog.md
+node scripts/lint.mjs --check-index # CI 用：校验并确认目录是最新的
+```
+
+lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名唯一。
+
+## 7. 手动安装到各工具
+
+命令是纯 Markdown 文件，CLI 同步工具落地前可以直接复制：
+
+| 目标 | 放置位置 | 说明 |
+|---|---|---|
+| Claude Code | `~/.claude/commands/<小类>/<name>.md` | 支持子目录命名空间 |
+| Codex CLI | `~/.codex/prompts/<name>.md` | 需扁平放置；frontmatter 只保留通用字段 |
+| Cursor | `.cursor/commands/<name>.md` | 项目级命令 |
+| GitHub Copilot | `.github/prompts/<name>.prompt.md` | 注意扩展名 |
+| Gemini CLI | `~/.gemini/commands/<name>.toml` | 需转成 TOML 的 `prompt` 字段 |
+
+各家格式仍在演进，以最新官方文档为准。`{{args}}`、`context` 注入等差异由未来的 `onecmd sync` 统一处理。
