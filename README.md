@@ -2,7 +2,7 @@
 
 **个人命令库**：把"反复对 AI 说的那段话"沉淀成一个 Markdown 文件，一个文件解决一类问题。
 
-11 个群组、33 个小类、**245 条**开箱即用的命令，覆盖研发、办公、商业与营销、内容与设计、孩子学习、股票投资、电脑磁盘与本机环境、生活、法务与财务、人物与专业框架、思考决策。命令本身是纯 Markdown，不依赖任何运行时；同步 CLI 只需 Node ≥ 20，零第三方依赖。
+12 个群组、36 个小类、**264 条**开箱即用的命令，覆盖研发、办公、商业与营销、内容与设计、文件产出、孩子学习、股票投资、电脑磁盘与本机环境、生活、法务与财务、人物与专业框架、思考决策。命令本身是纯 Markdown，不依赖任何运行时；同步 CLI 只需 Node ≥ 20，零第三方依赖。
 
 它不是又一个 prompt 合集，而是**你自己那一份**：按需启用、可裁剪、可校验、可长期维护。
 
@@ -17,8 +17,8 @@ onecmd 的做法：
 - **单文件、零依赖**：每条命令就是一个带 frontmatter 的 Markdown，五段固定结构：`Task / Inputs / Steps / Output / Guardrails`。
 - **一条命令只解决一类问题**：命名是动词或动宾短语，全局唯一，调用就是 `/commit`、`/polish`、`/disk-report`。
 - **显式调用**：不做自动触发路由，不猜你需不需要。
-- **群组是启用单位，小类才是目录**：工作电脑只同步 `dev + work + growth + creative + meta`，家里同步 `learning + invest + system + life + affairs + minds + meta + work`。
-- **安全边界写进命令里**：投资类必须写"不构成投资建议"，孩子学习类必须写"不代写"，磁盘类必须声明"只读"，人物类必须写"不冒充"，营销、销售与内容类必须写"不夸大"，专业框架类必须写"不硬套"，健康类必须写"不构成医疗建议"，法律类必须写"不构成法律意见"，财务类必须写"不构成财务建议"——由 lint 强制检查。
+- **群组是启用单位，小类才是目录**：工作电脑只同步 `dev + work + growth + creative + output + meta`，家里同步 `learning + invest + system + life + affairs + output + minds + meta + work`。
+- **安全边界写进命令里**：投资类必须写"不构成投资建议"，孩子学习类必须写"不代写"，磁盘类必须声明"只读"，人物类必须写"不冒充"，营销、销售与内容类必须写"不夸大"，专业框架类必须写"不硬套"，健康类必须写"不构成医疗建议"，法律类必须写"不构成法律意见"，财务类必须写"不构成财务建议"，文件产出类必须写"不假装成功"与"不编造数据"，图片类还必须写"不侵犯版权"——由 lint 强制检查。
 - **有质量门槛**：正文 ≤ 80 行、参数 ≤ 3 个、description ≤ 80 字符，超了就拆分或升级为 skill。
 
 ## 现在有什么
@@ -34,6 +34,7 @@ onecmd 的做法：
 | `life` 生活 | travel · health · home · shopping | 23 | `trip-plan` `packing-list` `checkup-report` `meal-plan` `price-compare` `subscription-audit` |
 | `affairs` 法务与财务 | legal · finance | 13 | `contract-review` `complaint-letter` `budget-plan` `loan-compare` `tax-checklist` `insurance-check` |
 | `creative` 内容与设计 | design · media | 13 | `design-critique` `ux-copy` `wechat-article` `xiaohongshu-note` `short-video-script` `headline-options` |
+| `output` 文件产出 | doc · sheet · visual | 19 | `make-csv` `make-pdf` `make-xlsx` `make-pptx` `make-chart` `make-diagram` |
 | `minds` 人物与框架 | persona · framework | 24 | `persona-chat` `jobs` `musk` `munger` `swot` `mckinsey-7s` |
 | `meta` 元与思维 | thinking · meta | 11 | `brainstorm` `decide` `premortem` `handoff` `new-cmd` `repo-onboard` |
 
@@ -44,7 +45,7 @@ onecmd 的做法：
 ```bash
 git clone git@github.com:ai-magpie/onecmd.git
 cd onecmd
-node scripts/lint.mjs               # 校验 245 条命令（零依赖，Node >= 20）
+node scripts/lint.mjs               # 校验 264 条命令（零依赖，Node >= 20）
 node bin/onecmd.mjs sync --dry-run  # 先看会写哪些文件
 node bin/onecmd.mjs sync            # 编译并同步到 claude / codex / gemini
 ```
@@ -125,7 +126,7 @@ tags: [debug, daily]
 
 ```text
 onecmd/
-├── commands/              # 245 条命令，按小类分目录（唯一需要日常维护的地方）
+├── commands/              # 264 条命令，按小类分目录（唯一需要日常维护的地方）
 │   ├── git/ code/ debug/ ops/ data/ docs/                # dev 研发
 │   ├── office/ writing/ career/ speaking/ people/        # work 办公
 │   ├── marketing/ sales/ product/                        # growth 商业与营销
@@ -135,6 +136,7 @@ onecmd/
 │   ├── travel/ health/ home/ shopping/                   # life 生活
 │   ├── legal/ finance/                                   # affairs 法务与财务
 │   ├── design/ media/                                    # creative 内容与设计
+│   ├── doc/ sheet/ visual/                               # output 文件产出
 │   ├── persona/ framework/                               # minds 人物与框架
 │   └── thinking/ meta/                                   # meta 元与思维
 ├── onecmd.toml            # 群组、profile、同步目标、护栏关键词
@@ -164,8 +166,8 @@ onecmd/
 ## 文档
 
 - [命令文件规范](docs/spec.md)：frontmatter 字段、五段结构、红线、群组与小类护栏
-- [群组与小类](docs/taxonomy.md)：11 个群组、33 个小类、边界与治理规则
-- [完整命令目录](docs/catalog.md)：245 条命令一览
+- [群组与小类](docs/taxonomy.md)：12 个群组、36 个小类、边界与治理规则
+- [完整命令目录](docs/catalog.md)：264 条命令一览
 
 ## 路线图
 
@@ -174,9 +176,10 @@ onecmd/
 - [x] 编译目标：Claude Code、Codex、Cursor、Copilot、Gemini CLI
 - [x] 第二批扩展：`growth` 商业与营销（30 条）+ `minds` 人物与框架（24 条）
 - [x] 后续批次：`life` 生活（23 条）+ `affairs` 法务与财务（13 条）+ `creative` 内容与设计（13 条）+ `work` 下的 `speaking`（5 条）与 `people`（6 条）
+- [x] 文件产出群组：`output`（19 条：doc / sheet / visual）
 - [ ] 其余子命令：`search` / `new` / `doctor` / `archive`
 - [ ] 快照测试与模板仓库
-- [ ] 预留：`system/privacy` 小类
+- [ ] 预留：音视频文件（字幕 / 配音）、自动化脚本生成、`system/privacy` 小类
 
 ## 许可
 

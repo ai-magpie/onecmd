@@ -21,6 +21,7 @@ system = ["disk", "files", "env"]
 life = ["travel", "health", "home", "shopping"]
 affairs = ["legal", "finance"]
 creative = ["design", "media"]
+output = ["doc", "sheet", "visual"]
 minds = ["persona", "framework"]
 meta = ["thinking", "meta"]
 
@@ -34,13 +35,14 @@ system = "电脑"
 life = "生活"
 affairs = "法务与财务"
 creative = "内容与设计"
+output = "文件产出"
 minds = "人物与框架"
 meta = "元与思维"
 
 # 同步到不同设备时，只启用对应群组
 [profiles]
-work-laptop = ["dev", "work", "growth", "creative", "meta"]
-home = ["learning", "invest", "system", "life", "affairs", "minds", "meta", "work"]
+work-laptop = ["dev", "work", "growth", "creative", "output", "meta"]
+home = ["learning", "invest", "system", "life", "affairs", "output", "minds", "meta", "work"]
 everything = ["*"]
 
 # 护栏关键词：lint 会检查每条命令的 Guardrails 是否包含
@@ -57,3 +59,5 @@ framework = ["不硬套"]
 health = ["不构成医疗建议"]
 legal = ["不构成法律意见"]
 finance = ["不构成财务建议"]
+output = ["不假装成功", "不编造数据"]
+visual = ["不侵犯版权"]

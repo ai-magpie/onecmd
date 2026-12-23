@@ -1,8 +1,8 @@
-# onecmd 命令目录（245 条）
+# onecmd 命令目录（264 条）
 
 > 由 `node scripts/lint.mjs --index` 从 `commands/` 自动生成，请勿手改。
 
-**11 个群组 · 33 个小类 · 245 条命令**
+**12 个群组 · 36 个小类 · 264 条命令**
 
 | 群组 | 小类 | 命令数 |
 |---|---|---|
@@ -15,9 +15,10 @@
 | `life` 生活 | `travel` · `health` · `home` · `shopping` | 23 |
 | `affairs` 法务与财务 | `legal` · `finance` | 13 |
 | `creative` 内容与设计 | `design` · `media` | 13 |
+| `output` 文件产出 | `doc` · `sheet` · `visual` | 19 |
 | `minds` 人物与框架 | `persona` · `framework` | 24 |
 | `meta` 元与思维 | `thinking` · `meta` | 11 |
-| **合计** | **33 个小类** | **245** |
+| **合计** | **36 个小类** | **264** |
 
 ## dev 研发
 
@@ -391,6 +392,42 @@
 | `short-video-script` | 短视频脚本 | 写一份含镜头、台词、字幕与节奏的短视频脚本 | `topic?` | `media` `video` `script` |
 | `wechat-article` | 公众号文章 | 把一个主题写成结构清晰、有开头钩子与行动收尾的公众号文章 | `topic?` | `media` `wechat` `writing` |
 | `xiaohongshu-note` | 小红书笔记 | 按平台语气写一篇真实分享风格的小红书笔记，含标题、正文与话题标签 | `topic?` | `media` `xiaohongshu` `social` |
+
+## output 文件产出
+
+### doc（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `convert-doc` | 文档格式互转 | 在 Markdown、HTML、Word、PDF 之间转换文档，保留结构与图片 | `source?` | `output` `doc` `convert` |
+| `make-docx` | 生成 Word 文档 | 把内容生成为 docx 文档，含标题样式、表格、页眉页脚与目录 | `source?` `style?` | `output` `doc` `docx` |
+| `make-html` | 生成单页 HTML | 把内容生成自包含的单页 HTML，内联样式，可离线打开 | `source?` `style?` | `output` `doc` `html` |
+| `make-md` | 整理成 Markdown 文档 | 把素材或对话整理成带目录、标题层级、表格与代码块的 Markdown 文件 | `source?` `style?` | `output` `doc` `markdown` |
+| `make-pdf` | 生成 PDF | 把 Markdown、HTML 或内容排版成 PDF，检查中文字体、分页与页数 | `source?` `layout?` | `output` `doc` `pdf` |
+| `make-pptx` | 生成 PPT 文件 | 把大纲或内容生成为 pptx 演示文稿，含封面、目录、内容页与备注 | `source?` `style?` | `output` `doc` `pptx` |
+
+### sheet（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `data-dict` | 数据字典 | 为数据集生成字段说明、类型、示例值与缺失率文档 | `data?` | `output` `sheet` `documentation` |
+| `extract-table` | 提取表格为数据文件 | 从图片、PDF 或网页文本中提取表格，输出 CSV 或 Markdown 表格 | `source?` | `output` `sheet` `extract` |
+| `make-csv` | 生成 CSV 文件 | 把数据或文本整理成规范 CSV，处理列名、转义与编码并校验行列数 | `source?` `encoding?` | `output` `sheet` `csv` |
+| `make-json` | 生成 JSON 数据文件 | 把数据按给定结构输出为 JSON 或 JSONL 文件，并校验语法与字段 | `source?` | `output` `sheet` `json` |
+| `make-xlsx` | 生成 Excel 文件 | 把数据生成 xlsx 工作簿，支持多 sheet、表头样式、列宽与冻结首行 | `source?` `style?` | `output` `sheet` `xlsx` |
+| `pivot-table` | 透视汇总表 | 对 CSV 或 Excel 数据分组汇总，输出新的汇总表与口径说明 | `data?` | `output` `sheet` `pivot` |
+
+### visual（7）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `image-optimize` | 图片批量处理 | 批量压缩、调整尺寸或转换图片格式，保留原图并输出处理报告 | `target?` | `output` `visual` `image` |
+| `make-chart` | 生成数据图表 | 把数据生成柱状、折线、饼图或散点图，输出 PNG、SVG 或 HTML | `data?` `style?` | `output` `visual` `chart` |
+| `make-cover` | 生成封面与海报 | 按平台尺寸生成封面、头图或海报，可用图像生成工具或 HTML 排版 | `brief?` `path?` | `output` `visual` `cover` |
+| `make-diagram` | 生成流程图与架构图 | 用 Mermaid、Graphviz 或 SVG 生成流程图、架构图与时序图并校验语法 | `source?` `format?` | `output` `visual` `diagram` |
+| `make-illustration` | 生成文章配图 | 为文章或内容生成配图或插画，工具不可用时给出 SVG 或构图提示词 | `brief?` | `output` `visual` `illustration` |
+| `make-infographic` | 生成信息图 | 把要点与数据设计成一张信息图，输出 HTML 截图或 SVG | `source?` | `output` `visual` `infographic` |
+| `web-snapshot` | 网页截图与长图 | 打开网页截取整页长图或导出 PDF，并校验页面是否加载完整 | `url?` | `output` `visual` `screenshot` |
 
 ## minds 人物与框架
 

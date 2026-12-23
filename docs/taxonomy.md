@@ -7,7 +7,7 @@
 - **小类才是目录**：`commands/<小类>/<命令>.md`，目录只有一级，命令名全局唯一且保持短小。
 - 群组映射与 profile 写在 [`onecmd.toml`](../onecmd.toml)。
 
-**11 个群组 · 33 个小类 · 245 条命令**
+**12 个群组 · 36 个小类 · 264 条命令**
 
 | 群组 | 定位 | 小类 | 命令数 |
 |---|---|---|---|
@@ -20,6 +20,7 @@
 | `life` 生活 | 旅行、健康、居家、购物 | travel · health · home · shopping | 23 |
 | `affairs` 法务与财务 | 合同与维权、个人财务 | legal · finance | 13 |
 | `creative` 内容与设计 | 设计评审与规范、内容创作 | design · media | 13 |
+| `output` 文件产出 | 文档、表格、图片与图表文件 | doc · sheet · visual | 19 |
 | `minds` 人物与框架 | 借用人物视角 + 专业理论模型 | persona · framework | 24 |
 | `meta` 元与思维 | 思考决策 + 命令库自身 | thinking · meta | 11 |
 
@@ -121,6 +122,17 @@
 **边界**：`creative` 面向内容产出与设计协作，`growth/marketing` 面向营销策略与投放转化；`work/writing` 负责通用文字润色。
 **护栏**：`media` 必须写"不夸大"（不标题党、不编造数据、商业合作需标注）。
 
+## output 文件产出（19）
+
+| 小类 | 管什么 | 命令 |
+|---|---|---|
+| `doc`（6） | Markdown、单页 HTML、PDF、Word、PPT 与格式互转 | make-md · make-html · make-pdf · make-docx · make-pptx · convert-doc |
+| `sheet`（6） | CSV、Excel、JSON、表格提取、透视汇总、数据字典 | make-csv · make-xlsx · make-json · extract-table · pivot-table · data-dict |
+| `visual`（7） | 图表、流程图/架构图、信息图、封面海报、配图、网页截图、图片批量处理 | make-chart · make-diagram · make-infographic · make-cover · make-illustration · web-snapshot · image-optimize |
+
+**边界**：`output` 只负责"把内容变成可交付文件"并校验产物，不替代内容创作：策划归 `work/office`、`creative`，分析归 `dev/data`，文案归 `growth/marketing`。
+**护栏**：整个群组必须写"不假装成功"（工具缺失或生成失败时说明并降级，不谎报文件已生成）与"不编造数据"（图表与表格数据来自输入）；`visual` 小类还必须写"不侵犯版权"（不生成真实人物肖像、商标或受版权保护的角色，不使用未授权素材）。
+
 ## minds 人物与框架（24）
 
 | 小类 | 管什么 | 命令 |
@@ -147,15 +159,15 @@
 3. **规模控制**：每个群组 ≤ 6 个小类；每个小类活跃命令 5–16 条；全库活跃 ≤ 300 条。
 4. **新小类准入**：至少 5 条候选命令才立小类，否则先放进已有小类。
 5. **新群组准入**：至少 2 个小类、15 条候选，且有独立同步场景（否则只是标签）。
-6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest` 群组与 `kid`、`disk`、`persona`、`marketing`、`sales`、`media`、`framework`、`health`、`legal`、`finance` 小类均有护栏关键词，由 lint 强制检查。
-7. **预留不建**：`system/privacy` 小类先记录在案，候选凑够再立。
+6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest`、`output` 群组与 `kid`、`disk`、`persona`、`marketing`、`sales`、`media`、`framework`、`health`、`legal`、`finance`、`visual` 小类均有护栏关键词，由 lint 强制检查。
+7. **预留不建**：音视频文件（字幕 / 配音）、自动化脚本生成与 `system/privacy` 小类先记录在案，候选凑够再立。
 
 ## 同步场景示例
 
 ```toml
 [profiles]
-work-laptop = ["dev", "work", "growth", "creative", "meta"]   # 工作电脑不装投资、孩子学习与生活
-home        = ["learning", "invest", "system", "life", "affairs", "minds", "meta", "work"]
+work-laptop = ["dev", "work", "growth", "creative", "output", "meta"]   # 工作电脑不装投资、孩子学习与生活
+home        = ["learning", "invest", "system", "life", "affairs", "output", "minds", "meta", "work"]
 everything  = ["*"]
 ```
 
