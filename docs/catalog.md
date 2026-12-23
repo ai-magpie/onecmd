@@ -1,8 +1,8 @@
-# onecmd 命令目录（264 条）
+# onecmd 命令目录（288 条）
 
 > 由 `node scripts/lint.mjs --index` 从 `commands/` 自动生成，请勿手改。
 
-**12 个群组 · 36 个小类 · 264 条命令**
+**12 个群组 · 40 个小类 · 288 条命令**
 
 | 群组 | 小类 | 命令数 |
 |---|---|---|
@@ -11,14 +11,14 @@
 | `growth` 商业与营销 | `marketing` · `sales` · `product` | 30 |
 | `learning` 学习 | `kid` · `learn` | 16 |
 | `invest` 投资 | `invest` · `portfolio` | 17 |
-| `system` 电脑 | `disk` · `files` · `env` | 21 |
+| `system` 电脑 | `disk` · `files` · `env` · `privacy` · `automation` | 33 |
 | `life` 生活 | `travel` · `health` · `home` · `shopping` | 23 |
 | `affairs` 法务与财务 | `legal` · `finance` | 13 |
 | `creative` 内容与设计 | `design` · `media` | 13 |
-| `output` 文件产出 | `doc` · `sheet` · `visual` | 19 |
+| `output` 文件产出 | `doc` · `sheet` · `visual` · `audio` · `video` | 31 |
 | `minds` 人物与框架 | `persona` · `framework` | 24 |
 | `meta` 元与思维 | `thinking` · `meta` | 11 |
-| **合计** | **36 个小类** | **264** |
+| **合计** | **40 个小类** | **288** |
 
 ## dev 研发
 
@@ -298,6 +298,28 @@
 | `shell-config` | 解释与整理 shell 配置 | 解读 .zshrc 等 shell 配置，找出重复、冲突、拖慢启动的部分并给精简建议 | `file?` | `env` `shell` |
 | `startup-slow` | 开机与启动慢排查 | 排查电脑开机或终端启动慢的原因，给出只读诊断与优化建议 | `target?` | `env` `performance` |
 
+### privacy（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `breach-check` | 账号泄露自查 | 指导用户用官方渠道检查邮箱是否泄露、排查弱密码与复用密码，不索取密码 | `account?` | `privacy` `security` `account` |
+| `data-redact` | 数据脱敏 | 对文本或表格中的姓名、电话、证件号等做脱敏，输出副本并保留原始文件 | `target` `fields?` | `privacy` `redact` `anonymize` |
+| `permission-audit` | 检查权限与暴露面 | 只读检查文件权限、SSH 配置、监听端口与开机启动项，指出过宽权限与公网暴露 | `scope?` | `privacy` `security` `permission` |
+| `privacy-scan` | 扫描本地敏感信息 | 只读检查目录中的身份证号、手机号、银行卡号等个人信息并生成分布报告 | `path?` `types?` | `privacy` `scan` `pii` |
+| `privacy-settings` | 隐私设置检查清单 | 生成手机、浏览器与社交账号的隐私设置检查清单，逐项说明关闭什么及原因 | `device?` `focus?` | `privacy` `settings` `checklist` |
+| `secret-audit` | 排查密钥泄露 | 只读扫描仓库或目录中疑似泄露的密钥、令牌与私钥，并给出轮换建议 | `path?` `depth?` | `privacy` `security` `secret` |
+
+### automation（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `make-cli` | 生成命令行小工具 | 把一次性需求做成带参数解析、帮助信息与错误处理的 CLI 小工具 | `need` `stack?` | `automation` `cli` `script` |
+| `make-config` | 生成服务配置文件 | 生成 nginx、docker-compose、systemd 等配置文件并逐项解释与校验 | `kind` `detail?` | `automation` `config` `nginx` `docker` `systemd` |
+| `make-cron` | 配置定时任务 | 生成 cron、systemd timer 或 launchd 定时任务，说明时间表达式与日志排查 | `schedule` `platform?` | `automation` `cron` `systemd` `launchd` |
+| `make-gha` | 生成 GitHub Actions 工作流 | 按项目技术栈生成 CI 或发布工作流 YAML，附权限最小化与本地验证方法 | `goal` `stack?` | `automation` `github-actions` `ci` |
+| `make-regex` | 编写与解释正则 | 按需求写正则并逐段解释，给出测试样例与常见边界情况 | `need` `flavor?` | `automation` `regex` |
+| `make-script` | 生成自动化脚本 | 把重复的手工操作写成可审查的 bash 或 Python 脚本，先干跑再执行 | `task` `shell?` | `automation` `script` `bash` `python` |
+
 ## life 生活
 
 ### travel（6）
@@ -428,6 +450,28 @@
 | `make-illustration` | 生成文章配图 | 为文章或内容生成配图或插画，工具不可用时给出 SVG 或构图提示词 | `brief?` | `output` `visual` `illustration` |
 | `make-infographic` | 生成信息图 | 把要点与数据设计成一张信息图，输出 HTML 截图或 SVG | `source?` | `output` `visual` `infographic` |
 | `web-snapshot` | 网页截图与长图 | 打开网页截取整页长图或导出 PDF，并校验页面是否加载完整 | `url?` | `output` `visual` `screenshot` |
+
+### audio（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `audio-edit` | 音频剪辑与处理 | 对音频做裁剪、拼接、音量标准化、降噪或转格式，保留原文件并校验 | `target?` | `output` `audio` `ffmpeg` |
+| `make-srt` | 生成字幕文件 | 把文稿或音视频转成 SRT 或 VTT 字幕，处理时间轴、断句与行长 | `source?` `format?` | `output` `audio` `subtitle` |
+| `make-tts` | 文字转语音 | 把文稿生成音频文件，控制分段、语速与格式并校验时长 | `source?` | `output` `audio` `tts` |
+| `podcast-shownotes` | 播客 Shownotes | 根据文字稿生成节目简介、章节时间戳与要点，输出 Markdown 文件 | `source?` | `output` `audio` `podcast` |
+| `transcribe` | 音视频转文字稿 | 把音频或视频转成带时间戳的文字稿，标注说话人与不确定内容 | `source?` | `output` `audio` `transcript` |
+| `voice-script` | 配音稿改写 | 把文案改写成适合口播或配音的稿子，标注停顿、重音与时长估算 | `source?` | `output` `audio` `script` |
+
+### video（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `burn-subtitles` | 字幕压制与封装 | 把 SRT 字幕烧录进视频或封装为软字幕，并校验同步与显示 | `target?` | `output` `video` `subtitles` |
+| `make-video` | 图文合成视频 | 用图片或幻灯片加配音与字幕合成 MP4，适合知识分享与口播视频 | `brief?` | `output` `video` `slideshow` |
+| `video-compress` | 视频压缩 | 按平台体积限制压缩视频，调整码率、分辨率与编码并校验大小 | `target?` | `output` `video` `compress` |
+| `video-edit` | 视频剪辑处理 | 对视频做裁剪、拼接、去音轨或转格式，保留原片并校验分辨率与时长 | `target?` | `output` `video` `ffmpeg` |
+| `video-frames` | 视频抽帧与缩略图 | 按时间点或间隔从视频抽帧导出图片，并生成缩略图拼图 | `target?` | `output` `video` `frames` |
+| `video-to-gif` | 视频转动图 | 截取视频片段生成 GIF 或动态 WebP，控制尺寸、帧率与体积 | `target?` | `output` `video` `gif` |
 
 ## minds 人物与框架
 

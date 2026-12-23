@@ -2,7 +2,7 @@
 
 **个人命令库**：把"反复对 AI 说的那段话"沉淀成一个 Markdown 文件，一个文件解决一类问题。
 
-12 个群组、36 个小类、**264 条**开箱即用的命令，覆盖研发、办公、商业与营销、内容与设计、文件产出、孩子学习、股票投资、电脑磁盘与本机环境、生活、法务与财务、人物与专业框架、思考决策。命令本身是纯 Markdown，不依赖任何运行时；同步 CLI 只需 Node ≥ 20，零第三方依赖。
+12 个群组、40 个小类、**288 条**开箱即用的命令，覆盖研发、办公、商业与营销、内容与设计、文件产出、孩子学习、股票投资、电脑磁盘与本机环境、生活、法务与财务、人物与专业框架、思考决策。命令本身是纯 Markdown，不依赖任何运行时；同步 CLI 只需 Node ≥ 20，零第三方依赖。
 
 它不是又一个 prompt 合集，而是**你自己那一份**：按需启用、可裁剪、可校验、可长期维护。
 
@@ -18,7 +18,7 @@ onecmd 的做法：
 - **一条命令只解决一类问题**：命名是动词或动宾短语，全局唯一，调用就是 `/commit`、`/polish`、`/disk-report`。
 - **显式调用**：不做自动触发路由，不猜你需不需要。
 - **群组是启用单位，小类才是目录**：工作电脑只同步 `dev + work + growth + creative + output + meta`，家里同步 `learning + invest + system + life + affairs + output + minds + meta + work`。
-- **安全边界写进命令里**：投资类必须写"不构成投资建议"，孩子学习类必须写"不代写"，磁盘类必须声明"只读"，人物类必须写"不冒充"，营销、销售与内容类必须写"不夸大"，专业框架类必须写"不硬套"，健康类必须写"不构成医疗建议"，法律类必须写"不构成法律意见"，财务类必须写"不构成财务建议"，文件产出类必须写"不假装成功"与"不编造数据"，图片类还必须写"不侵犯版权"——由 lint 强制检查。
+- **安全边界写进命令里**：投资类必须写"不构成投资建议"，孩子学习类必须写"不代写"，磁盘类必须声明"只读"，人物类必须写"不冒充"，营销、销售与内容类必须写"不夸大"，专业框架类必须写"不硬套"，健康类必须写"不构成医疗建议"，法律类必须写"不构成法律意见"，财务类必须写"不构成财务建议"，文件产出类必须写"不假装成功"与"不编造数据"，图片、音频与视频类还必须写"不侵犯版权"，自动化类必须写"先审查再运行"，隐私类必须写"不索取密码"——由 lint 强制检查。
 - **有质量门槛**：正文 ≤ 80 行、参数 ≤ 3 个、description ≤ 80 字符，超了就拆分或升级为 skill。
 
 ## 现在有什么
@@ -30,11 +30,11 @@ onecmd 的做法：
 | `growth` 商业与营销 | marketing · sales · product | 30 | `campaign-plan` `stp` `aida-copy` `funnel-audit` `cold-email` `prd` |
 | `learning` 学习 | kid · learn | 16 | `explain-kid` `quiz` `wrong-book` `essay-review` `feynman` `flashcards` |
 | `invest` 投资 | invest · portfolio | 17 | `annual-report` `valuation` `stock-thesis` `pre-trade-check` `position-size` `loss-review` |
-| `system` 电脑 | disk · files · env | 21 | `disk-report` `cleanup-plan` `dup-files` `backup-plan` `rename-plan` `env-fix` |
+| `system` 电脑 | disk · files · env · privacy · automation | 33 | `disk-report` `cleanup-plan` `dup-files` `backup-plan` `env-fix` `secret-audit` `make-script` |
 | `life` 生活 | travel · health · home · shopping | 23 | `trip-plan` `packing-list` `checkup-report` `meal-plan` `price-compare` `subscription-audit` |
 | `affairs` 法务与财务 | legal · finance | 13 | `contract-review` `complaint-letter` `budget-plan` `loan-compare` `tax-checklist` `insurance-check` |
 | `creative` 内容与设计 | design · media | 13 | `design-critique` `ux-copy` `wechat-article` `xiaohongshu-note` `short-video-script` `headline-options` |
-| `output` 文件产出 | doc · sheet · visual | 19 | `make-csv` `make-pdf` `make-xlsx` `make-pptx` `make-chart` `make-diagram` |
+| `output` 文件产出 | doc · sheet · visual · audio · video | 31 | `make-csv` `make-pdf` `make-xlsx` `make-pptx` `make-chart` `make-srt` `make-tts` `video-edit` |
 | `minds` 人物与框架 | persona · framework | 24 | `persona-chat` `jobs` `musk` `munger` `swot` `mckinsey-7s` |
 | `meta` 元与思维 | thinking · meta | 11 | `brainstorm` `decide` `premortem` `handoff` `new-cmd` `repo-onboard` |
 
@@ -45,7 +45,7 @@ onecmd 的做法：
 ```bash
 git clone git@github.com:ai-magpie/onecmd.git
 cd onecmd
-node scripts/lint.mjs               # 校验 264 条命令（零依赖，Node >= 20）
+node scripts/lint.mjs               # 校验 288 条命令（零依赖，Node >= 20）
 node bin/onecmd.mjs sync --dry-run  # 先看会写哪些文件
 node bin/onecmd.mjs sync            # 编译并同步到 claude / codex / gemini
 ```
@@ -126,17 +126,17 @@ tags: [debug, daily]
 
 ```text
 onecmd/
-├── commands/              # 264 条命令，按小类分目录（唯一需要日常维护的地方）
+├── commands/              # 288 条命令，按小类分目录（唯一需要日常维护的地方）
 │   ├── git/ code/ debug/ ops/ data/ docs/                # dev 研发
 │   ├── office/ writing/ career/ speaking/ people/        # work 办公
 │   ├── marketing/ sales/ product/                        # growth 商业与营销
 │   ├── kid/ learn/                                       # learning 学习
 │   ├── invest/ portfolio/                                # invest 投资
-│   ├── disk/ files/ env/                                 # system 电脑
+│   ├── disk/ files/ env/ privacy/ automation/            # system 电脑
 │   ├── travel/ health/ home/ shopping/                   # life 生活
 │   ├── legal/ finance/                                   # affairs 法务与财务
 │   ├── design/ media/                                    # creative 内容与设计
-│   ├── doc/ sheet/ visual/                               # output 文件产出
+│   ├── doc/ sheet/ visual/ audio/ video/                 # output 文件产出
 │   ├── persona/ framework/                               # minds 人物与框架
 │   └── thinking/ meta/                                   # meta 元与思维
 ├── onecmd.toml            # 群组、profile、同步目标、护栏关键词
@@ -166,8 +166,8 @@ onecmd/
 ## 文档
 
 - [命令文件规范](docs/spec.md)：frontmatter 字段、五段结构、红线、群组与小类护栏
-- [群组与小类](docs/taxonomy.md)：12 个群组、36 个小类、边界与治理规则
-- [完整命令目录](docs/catalog.md)：264 条命令一览
+- [群组与小类](docs/taxonomy.md)：12 个群组、40 个小类、边界与治理规则
+- [完整命令目录](docs/catalog.md)：288 条命令一览
 
 ## 路线图
 
@@ -177,9 +177,9 @@ onecmd/
 - [x] 第二批扩展：`growth` 商业与营销（30 条）+ `minds` 人物与框架（24 条）
 - [x] 后续批次：`life` 生活（23 条）+ `affairs` 法务与财务（13 条）+ `creative` 内容与设计（13 条）+ `work` 下的 `speaking`（5 条）与 `people`（6 条）
 - [x] 文件产出群组：`output`（19 条：doc / sheet / visual）
+- [x] 后继方向：音视频（`audio` 6 条 + `video` 6 条）、自动化脚本生成（`automation` 6 条）、隐私（`privacy` 6 条）
 - [ ] 其余子命令：`search` / `new` / `doctor` / `archive`
 - [ ] 快照测试与模板仓库
-- [ ] 预留：音视频文件（字幕 / 配音）、自动化脚本生成、`system/privacy` 小类
 
 ## 许可
 

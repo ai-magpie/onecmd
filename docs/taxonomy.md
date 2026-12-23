@@ -7,7 +7,7 @@
 - **小类才是目录**：`commands/<小类>/<命令>.md`，目录只有一级，命令名全局唯一且保持短小。
 - 群组映射与 profile 写在 [`onecmd.toml`](../onecmd.toml)。
 
-**12 个群组 · 36 个小类 · 264 条命令**
+**12 个群组 · 40 个小类 · 288 条命令**
 
 | 群组 | 定位 | 小类 | 命令数 |
 |---|---|---|---|
@@ -16,11 +16,11 @@
 | `growth` 商业与营销 | 营销工作流、销售与客户、产品管理 | marketing · sales · product | 30 |
 | `learning` 学习 | 孩子学习 + 自我学习 | kid · learn | 16 |
 | `invest` 投资 | 研究、估值、持仓纪律与复盘 | invest · portfolio | 17 |
-| `system` 电脑 | 磁盘、文件、本机环境 | disk · files · env | 21 |
+| `system` 电脑 | 磁盘、文件、本机环境、隐私与自动化 | disk · files · env · privacy · automation | 33 |
 | `life` 生活 | 旅行、健康、居家、购物 | travel · health · home · shopping | 23 |
 | `affairs` 法务与财务 | 合同与维权、个人财务 | legal · finance | 13 |
 | `creative` 内容与设计 | 设计评审与规范、内容创作 | design · media | 13 |
-| `output` 文件产出 | 文档、表格、图片与图表文件 | doc · sheet · visual | 19 |
+| `output` 文件产出 | 文档、表格、图片、音频与视频文件 | doc · sheet · visual · audio · video | 31 |
 | `minds` 人物与框架 | 借用人物视角 + 专业理论模型 | persona · framework | 24 |
 | `meta` 元与思维 | 思考决策 + 命令库自身 | thinking · meta | 11 |
 
@@ -80,15 +80,17 @@
 
 **护栏**：不构成投资建议；不预测价格与点位；不推荐具体买卖；不代下单；数据带来源与日期，缺失写"未知"；输出末尾固定风险提示。涉及图表时按 A 股习惯红涨绿跌，金额默认 ¥。
 
-## system 电脑（21）
+## system 电脑（33）
 
 | 小类 | 管什么 | 命令 |
 |---|---|---|
 | `disk`（8） | 磁盘体检、大文件、清理方案、重复文件、缓存、健康、备份、迁移 | disk-report · big-files · cleanup-plan · dup-files · cache-explain · disk-health · backup-plan · migrate-disk |
 | `files`（7） | 目录整理、重命名、下载分拣、照片、查找、归档、文档索引 | organize-plan · rename-plan · downloads-sort · photo-sort · find-file · archive-plan · doc-index |
 | `env`（6） | 本机环境排错、端口、shell 配置、包管理、装机、启动慢 | env-fix · port-check · shell-config · pkg-doctor · install-guide · startup-slow |
+| `privacy`（6） | 密钥泄露排查、敏感信息扫描、数据脱敏、权限与暴露面、账号泄露自查、隐私设置清单 | secret-audit · privacy-scan · data-redact · permission-audit · breach-check · privacy-settings |
+| `automation`（6） | 自动化脚本、正则、服务配置、GitHub Actions、定时任务、CLI 小工具 | make-script · make-regex · make-config · make-gha · make-cron · make-cli |
 
-**护栏**：`disk` 默认只读，只出报告与方案；不出现递归强制删除；删除只能走废纸篓并逐项确认。`files` 的移动与改名先 dry-run 预览。服务器巡检归 `dev/ops`。
+**护栏**：`disk` 默认只读，只出报告与方案；不出现递归强制删除；删除只能走废纸篓并逐项确认。`files` 的移动与改名先 dry-run 预览。服务器巡检归 `dev/ops`。`privacy` 必须写"不索取密码"（不要求密码、验证码、私钥，不回显完整敏感值）；`automation` 必须写"先审查再运行"（不自动执行或写入系统配置，由用户确认后再运行）。
 
 ## life 生活（23）
 
@@ -122,16 +124,18 @@
 **边界**：`creative` 面向内容产出与设计协作，`growth/marketing` 面向营销策略与投放转化；`work/writing` 负责通用文字润色。
 **护栏**：`media` 必须写"不夸大"（不标题党、不编造数据、商业合作需标注）。
 
-## output 文件产出（19）
+## output 文件产出（31）
 
 | 小类 | 管什么 | 命令 |
 |---|---|---|
 | `doc`（6） | Markdown、单页 HTML、PDF、Word、PPT 与格式互转 | make-md · make-html · make-pdf · make-docx · make-pptx · convert-doc |
 | `sheet`（6） | CSV、Excel、JSON、表格提取、透视汇总、数据字典 | make-csv · make-xlsx · make-json · extract-table · pivot-table · data-dict |
 | `visual`（7） | 图表、流程图/架构图、信息图、封面海报、配图、网页截图、图片批量处理 | make-chart · make-diagram · make-infographic · make-cover · make-illustration · web-snapshot · image-optimize |
+| `audio`（6） | 字幕文件、转写、配音合成、旁白稿、音频剪辑、播客 show notes | make-srt · transcribe · make-tts · voice-script · audio-edit · podcast-shownotes |
+| `video`（6） | 视频剪辑、压缩、转 GIF、抽帧、图文成片、烧字幕 | video-edit · video-compress · video-to-gif · video-frames · make-video · burn-subtitles |
 
 **边界**：`output` 只负责"把内容变成可交付文件"并校验产物，不替代内容创作：策划归 `work/office`、`creative`，分析归 `dev/data`，文案归 `growth/marketing`。
-**护栏**：整个群组必须写"不假装成功"（工具缺失或生成失败时说明并降级，不谎报文件已生成）与"不编造数据"（图表与表格数据来自输入）；`visual` 小类还必须写"不侵犯版权"（不生成真实人物肖像、商标或受版权保护的角色，不使用未授权素材）。
+**护栏**：整个群组必须写"不假装成功"（工具缺失或生成失败时说明并降级，不谎报文件已生成）与"不编造数据"（图表与表格数据来自输入）；`visual`、`audio`、`video` 小类还必须写"不侵犯版权"（不生成真实人物肖像、商标或受版权保护的角色，不克隆他人声音，只处理用户有权使用的素材）。
 
 ## minds 人物与框架（24）
 
@@ -159,8 +163,8 @@
 3. **规模控制**：每个群组 ≤ 6 个小类；每个小类活跃命令 5–16 条；全库活跃 ≤ 300 条。
 4. **新小类准入**：至少 5 条候选命令才立小类，否则先放进已有小类。
 5. **新群组准入**：至少 2 个小类、15 条候选，且有独立同步场景（否则只是标签）。
-6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest`、`output` 群组与 `kid`、`disk`、`persona`、`marketing`、`sales`、`media`、`framework`、`health`、`legal`、`finance`、`visual` 小类均有护栏关键词，由 lint 强制检查。
-7. **预留不建**：音视频文件（字幕 / 配音）、自动化脚本生成与 `system/privacy` 小类先记录在案，候选凑够再立。
+6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest`、`output` 群组与 `kid`、`disk`、`persona`、`marketing`、`sales`、`media`、`framework`、`health`、`legal`、`finance`、`visual`、`audio`、`video`、`automation`、`privacy` 小类均有护栏关键词，由 lint 强制检查。
+7. **规模上限**：全库已到 288 条，接近 300 条上限；后续新增优先改进已有命令或替换低价值命令，不再轻易扩张小类。
 
 ## 同步场景示例
 
