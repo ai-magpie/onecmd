@@ -1,7 +1,7 @@
 {
   "name": "@ai-magpie/onecmd",
-  "version": "0.2.0",
-  "description": "个人命令库：一个文件解决一类问题，编译到 Claude Code / Codex / Cursor / Copilot / Gemini CLI",
+  "version": "0.3.0",
+  "description": "个人命令库：一个 Markdown 文件解决一类问题，编译同步到 Claude Code / Codex / Cursor / Copilot / Gemini CLI",
   "type": "module",
   "bin": {
     "onecmd": "bin/onecmd.mjs"
@@ -12,24 +12,55 @@
     "scripts",
     "commands",
     "schema",
+    "docs",
+    "examples",
     "onecmd.toml",
+    "CHANGELOG.md",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "lint": "node scripts/lint.mjs --check-index",
     "index": "node scripts/lint.mjs --index",
     "test": "node --test",
+    "test:pack": "node scripts/smoke-pack.mjs",
+    "site": "node scripts/site.mjs",
+    "release:check": "node scripts/check-release.mjs",
     "sync:dry": "node bin/onecmd.mjs sync --dry-run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run format:check && npm run test"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-magpie/onecmd.git"
+  },
+  "homepage": "https://github.com/ai-magpie/onecmd#readme",
+  "bugs": {
+    "url": "https://github.com/ai-magpie/onecmd/issues"
+  },
+  "keywords": [
+    "ai",
+    "prompt",
+    "prompts",
+    "commands",
+    "claude-code",
+    "codex",
+    "cursor",
+    "github-copilot",
+    "gemini-cli",
+    "markdown"
+  ],
+  "author": "ai-magpie (https://github.com/ai-magpie)",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "prettier": "3.10.3"
-  },
-  "license": "MIT"
+  }
 }

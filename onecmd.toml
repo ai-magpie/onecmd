@@ -1,9 +1,9 @@
 # onecmd 配置：群组、同步目标与护栏规则
 # 群组是启用与同步单位，小类才是目录：commands/<category>/<name>.md
 
+# 版本号唯一来源是 package.json；这里不再重复记录 version，避免两处漂移。
 [repo]
 name = "onecmd"
-version = "0.1.0"
 schema = "schema/command.schema.json"
 
 # 缺省同步目标：只写全局目录（~/.claude、~/.codex、~/.gemini）

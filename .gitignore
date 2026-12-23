@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# 生成的静态文档站（由 GitHub Pages 工作流构建）
+site/

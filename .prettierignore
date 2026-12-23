@@ -5,3 +5,6 @@ docs/catalog.md
 # 依赖与系统文件（Prettier 3 默认跟随 .gitignore，这里显式兜一层）
 node_modules/
 .DS_Store
+
+# 生成的静态文档站（由 npm run site 生成）
+site/

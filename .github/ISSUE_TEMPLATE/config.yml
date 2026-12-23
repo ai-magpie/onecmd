@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞（私密报告）
+    url: https://github.com/ai-magpie/onecmd/security/advisories/new
+    about: 请勿在公开 issue 中报告安全问题，使用 GitHub 私密漏洞报告。
+  - name: 贡献指南与命令规范
+    url: https://github.com/ai-magpie/onecmd/blob/main/CONTRIBUTING.md
+    about: 提交前先看如何新增命令、本地检查与 PR 要求。
+  - name: 使用文档与完整命令目录
+    url: https://github.com/ai-magpie/onecmd/blob/main/docs/catalog.md
+    about: 全部命令的输入、输出与参数一览。

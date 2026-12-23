@@ -1,0 +1,103 @@
+name: 新命令建议
+description: 提议一条新的斜杠命令（也可以直接提 PR，但请先看准入三问）
+title: "cmd: "
+labels: ["enhancement", "command"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        新命令必须通过**准入三问**：每周至少用一次？输入能一句话说清？输出有固定形状？
+        请先用 `onecmd search <关键词>` 或翻 [命令目录](https://github.com/ai-magpie/onecmd/blob/main/docs/catalog.md) 查重；已有命令能改好时优先改已有的。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 解决什么重复问题
+      description: 你反复对 AI 说的那段话是什么？
+      placeholder: 每次……
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 建议的命令名
+      description: 小写字母、数字与连字符，动词或动宾短语，全局唯一
+      placeholder: csv-diff
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 建议的小类
+      description: 若要新增小类，请先说明为什么现有 40 个小类都放不下
+      options:
+        - code
+        - debug
+        - git
+        - ops
+        - data
+        - docs
+        - office
+        - writing
+        - career
+        - speaking
+        - people
+        - marketing
+        - sales
+        - product
+        - kid
+        - learn
+        - invest
+        - portfolio
+        - disk
+        - files
+        - env
+        - privacy
+        - automation
+        - travel
+        - health
+        - home
+        - shopping
+        - legal
+        - finance
+        - design
+        - media
+        - doc
+        - sheet
+        - visual
+        - audio
+        - video
+        - persona
+        - framework
+        - thinking
+        - meta
+        - 其他（需新增小类，请在下面说明）
+    validations:
+      required: true
+  - type: textarea
+    id: input-output
+    attributes:
+      label: 输入与输出示例
+      description: 举一个真实、具体的例子。
+      placeholder: |
+        输入：……
+        输出：……
+    validations:
+      required: true
+  - type: textarea
+    id: differs
+    attributes:
+      label: 为什么现有命令不够
+      description: 列出你查过的相似命令，以及这个提议的区别。
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 我每周至少会用一次，且愿意维护这条命令
+          required: true
+        - label: 我已搜索过目录，没有可以改进的重复命令
+          required: true
+        - label: 这条命令不依赖额外脚本或服务，符合单文件、五段结构、参数不超过 3 个的约束
+          required: true

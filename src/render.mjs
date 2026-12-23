@@ -1,5 +1,7 @@
 // 模板变量与现场数据的渲染
 
+import { isReadonlyContext, READONLY_CONTEXT_HELP } from "./context.mjs";
+
 const ARGS_STYLES = new Set(["dollar", "gemini", "input"]);
 
 export function renderVariables(text, style) {
@@ -25,7 +27,13 @@ export function renderVariables(text, style) {
 // shell: 目标支持直接执行只读命令并把输出注入提示词（如 Claude Code 的 !`cmd`）
 // instruction: 目标不支持，改写为让模型先执行只读命令的说明
 export function contextSection(context, mode) {
-  if (!Array.isArray(context) || context.length === 0) return "";
+  if (context === undefined || context === null) return "";
+  if (!Array.isArray(context)) throw new Error("context 必须是列表");
+  if (context.length === 0) return "";
+  // 编译期再校验一次，避免绕过 lint 的命令进入 Claude 的自动执行位
+  for (const c of context) {
+    if (!isReadonlyContext(c)) throw new Error(`${READONLY_CONTEXT_HELP}：${JSON.stringify(c)}`);
+  }
   if (mode === "shell") {
     const lines = context.map((c) => "!`" + c + "`").join("\n");
     return (

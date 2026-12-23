@@ -1,0 +1,27 @@
+# 示例：只保留研发常用命令的个人命令库
+# 使用方法见 docs/examples.md 第 1 节：
+#   cp examples/solo-dev.toml onecmd.toml
+#   只保留 commands/ 下的 git、code、debug、docs、thinking 五个小类目录
+#   npm run lint  # 应显示 5 个小类、0 个问题
+
+[repo]
+name = "my-dev-commands"
+schema = "schema/command.schema.json"
+
+[sync]
+targets = ["claude", "codex"]
+
+[groups]
+dev = ["git", "code", "debug", "docs"]
+meta = ["thinking"]
+
+[group_titles]
+dev = "研发"
+meta = "元与思维"
+
+[profiles]
+everything = ["dev", "meta"]
+
+# 以上小类没有额外护栏关键词要求；
+# 若以后加入带护栏要求的小类，请在这里补充 [guardrails]
+[guardrails]

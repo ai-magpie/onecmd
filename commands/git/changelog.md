@@ -11,7 +11,7 @@ args:
     description: 结束版本 tag 或提交，缺省为 HEAD
 tags: [git, release]
 context:
-  - "git tag --sort=-creatordate | head -5"
+  - "git tag --sort=-creatordate"
   - "git log --oneline -30"
 ---
 

@@ -1,0 +1,63 @@
+name: Bug 反馈
+description: CLI、同步、校验或文档行为不符合预期
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索已有 issue，并用 `onecmd doctor` 收集环境信息。
+        **如果是安全问题，请不要在这里公开，按 [SECURITY.md](https://github.com/ai-magpie/onecmd/blob/main/SECURITY.md) 私密报告。**
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 实际行为和预期行为分别是什么？
+      placeholder: 运行 `onecmd sync --prune` 后……
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 命令、最小的命令文件或配置片段；请隐去 token 等敏感信息。
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: onecmd 版本
+      description: 运行 `onecmd --version` 的结果
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node 版本与操作系统
+      placeholder: Node 24.11.0 / macOS 15 / Ubuntu 24.04
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: 涉及的目标
+      multiple: true
+      options:
+        - CLI 本身（lint / list / show / search / new / uninstall / doctor）
+        - Claude Code
+        - Codex CLI
+        - Cursor
+        - GitHub Copilot
+        - Gemini CLI
+        - 文档
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: onecmd doctor 输出
+      description: 如方便请粘贴（去掉个人路径后即可）
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "git/commit",
+      "args": "强调并发修复",
+      "content": "## 现场数据\n\n先只读执行以下命令，并以其输出作为输入，不要修改任何文件：\n\n- `git diff --staged --stat`\n- `git diff --staged`\n- `git log -10 --pretty=format:%s`\n\n## Task\n\n根据暂存区改动，生成一条符合仓库现有风格的提交信息，并完成一次提交。\n\n## Inputs\n\n- 用户补充：强调并发修复\n- 现场数据：由 `context` 注入的暂存区 diff 与最近 10 条提交标题\n\n## Steps\n\n1. 若暂存区为空，停止并提示用户，不要自动 `git add`。\n2. 从最近 10 条提交归纳格式（Conventional Commits / 中文 / 英文），沿用其风格。\n3. 生成标题：≤ 72 字符，祈使语气；用户 `hint` 里的意图优先体现。\n4. 必要时写正文，只写\"为什么\"，不重复 diff 中肉眼可见的内容。\n5. 执行 `git commit`，不要 push。\n\n## Output\n\n三行以内：提交哈希、标题、变更文件数。\n\n## Guardrails\n\n- 不 push、不改写历史、不跳过 hooks、不添加 AI 署名行。\n- 改动意图不明确时先提问，不要编造。\n"
+    },
+    {
+      "id": "git/changelog",
+      "args": "v0.2.0 v0.3.0",
+      "content": "## 现场数据\n\n先只读执行以下命令，并以其输出作为输入，不要修改任何文件：\n\n- `git tag --sort=-creatordate`\n- `git log --oneline -30`\n\n## Task\n\n把两个版本之间的提交整理成一份面向用户的变更日志。\n\n## Inputs\n\n- 区间：`v0.2.0 v0.3.0`（`from` 缺省为最近 tag，`to` 缺省为 HEAD）\n- 现场数据：由 `context` 注入的最近 tag 与提交\n\n## Steps\n\n1. 确定区间，读取 `git log --oneline <from>..<to>` 与必要的提交正文。\n2. 按类型分组：新增、变更、修复、移除、安全；有破坏性变更时置顶单列。\n3. 用用户能看懂的话描述变化（\"现在可以…\"），不照抄 commit message，不写哈希。\n4. 合并重复项；跳过纯内部重构、CI、依赖升级，除非影响用户。\n5. 版本号与日期留占位符，等用户填写或按仓库规范推导。\n\n## Output\n\n一个 Markdown 代码块：`## [版本] - 日期` 加分组条目；破坏性变更单独标注迁移方式。\n\n## Guardrails\n\n- 不编造区间内不存在的变更。\n- 不把内部重构包装成新功能。\n- 无法判断是否用户可见时，归入\"其他\"并标注原文，交给用户取舍。\n"
+    }
+  ]
+}

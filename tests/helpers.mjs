@@ -47,7 +47,7 @@ function command({ name, title, description, args = [], context, tags = ["test"]
     task ?? `${title}。`,
     "",
     "## Inputs",
-    "- 用户补充：{{args}}",
+    args.length ? "- 用户补充：{{args}}" : "- 用户提供的上下文与补充信息",
     "",
     "## Steps",
     "1. 读取输入。",

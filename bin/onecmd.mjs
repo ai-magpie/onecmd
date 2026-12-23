@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// onecmd CLI：sync / list / show / lint
+// onecmd CLI：sync / list / show / search / uninstall / doctor / new / lint
 
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
@@ -10,18 +10,31 @@ import { loadConfig } from "../src/config.mjs";
 import { loadCommands } from "../src/commands.mjs";
 import { TARGETS, compileCommand } from "../src/compile.mjs";
 import { renderPlain } from "../src/render.mjs";
-import { resolveGroups, resolveTargets, sync } from "../src/sync.mjs";
+import { resolveGroups, resolveTargets, sync, uninstall } from "../src/sync.mjs";
+import { lintCommandText, NAME_RE } from "../src/lint.mjs";
+import { scaffoldCommandText } from "../src/scaffold.mjs";
+import { collectDiagnostics } from "../src/doctor.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const PKG = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
-const HELP = `onecmd — 个人命令库
+const HELP = `onecmd — 个人命令库（v${PKG.version}）
 
 用法:
   onecmd sync [选项]            编译并同步命令到各工具目录
   onecmd list [选项]            列出命令
   onecmd show <name> [选项]     查看命令（默认输出 Claude 编译结果）
-  onecmd lint                   校验命令库
+  onecmd search <关键词...>     按名称、标题、描述、标签搜索命令
+  onecmd uninstall [选项]       移除 onecmd 生成的文件（保留本地修改，除非 --force）
+  onecmd doctor                 只读诊断环境、命令库与同步状态
+  onecmd new <name> [选项]      在命令库中创建一条新命令骨架
+  onecmd lint [--check-index]   校验命令库
   onecmd --help | --version
+
+通用选项（用于选择命令库与数据目录）:
+  --root <dir>           指定命令库根目录（含 onecmd.toml；默认本仓库或 ONECMD_ROOT）
+  --home <dir>           覆盖 home 目录（默认 ~），影响全局目标与状态文件
+  --cwd <dir>            覆盖项目目录（默认当前目录），影响 cursor / copilot
 
 sync 选项:
   --target <t1,t2|all>   目标，缺省取 onecmd.toml 的 sync.targets（claude, codex, gemini）
@@ -29,20 +42,33 @@ sync 选项:
   --category <c1,c2>     只同步指定小类，如 git,code
   --profile <name>       按 profile 选择群组（work-laptop / home / everything）
   --dest <target=dir>    覆盖某目标的输出目录，可重复
-  --home <dir>           覆盖 home 目录（默认 ~），影响全局目标与状态文件
-  --cwd <dir>            覆盖项目目录（默认当前目录），影响 cursor / copilot
   --dry-run              只显示计划，不写入任何文件
   --check                不写入；有任何变更、冲突或待清理项时退出码为 1
   --prune                清理上次同步生成、本次不再包含的命令文件
   --force                覆盖被本地修改过的文件
 
-list 选项:
+list / search 选项:
   --group <g1,g2>  --category <c1,c2>  --profile <name>  --json
 
 show 选项:
   --target <name>   按指定目标编译后输出（claude / codex / cursor / copilot / gemini）
   --source          输出源文件
   --render [文本]   渲染成纯文本提示词，可直接粘贴到任意聊天窗口
+
+uninstall 选项:
+  --target <t1,t2>  只清理指定目标（缺省清理状态文件中全部目标）
+  --dry-run         只显示计划，不删除文件、不改状态
+  --force           连本地修改过的受管文件也删除
+
+new 选项:
+  --category <小类>  必填，命令所属小类（见 onecmd list）
+  --title <标题>     必填，不超过 30 字符
+  --description <描述> 必填，一句话说明，不超过 80 字符
+  --tags <a,b>       可选，缺省为 [小类名]
+  --dry-run          只把生成的 Markdown 打到标准输出，不写文件
+
+lint 选项:
+  --root <dir>  --index  --check-index
 
 目标与默认目录:
   claude   ~/.claude/commands/<小类>/<name>.md   （全局）
@@ -54,7 +80,19 @@ show 选项:
 
 function parseArgs(argv) {
   const out = { _: [], target: [], group: [], category: [], dest: {}, flags: {}, options: {} };
-  const valueFlags = new Set(["target", "group", "category", "profile", "dest", "home", "cwd"]);
+  const valueFlags = new Set([
+    "target",
+    "group",
+    "category",
+    "profile",
+    "dest",
+    "home",
+    "cwd",
+    "root",
+    "title",
+    "description",
+    "tags"
+  ]);
   const boolFlags = new Set([
     "dry-run",
     "check",
@@ -84,22 +122,8 @@ function parseArgs(argv) {
     if (valueFlags.has(name)) {
       if (value === undefined) value = argv[++i];
       if (value === undefined) throw new Error(`--${name} 需要一个值`);
-      if (name === "target")
-        out.target.push(
-          ...value
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-        );
-      else if (name === "group")
-        out.group.push(
-          ...value
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-        );
-      else if (name === "category")
-        out.category.push(
+      if (name === "target" || name === "group" || name === "category")
+        out[name].push(
           ...value
             .split(",")
             .map((s) => s.trim())
@@ -131,12 +155,25 @@ function displayDir(dir, home) {
   return dir;
 }
 
-function buildContext(args) {
-  const config = loadConfig(ROOT);
-  const commands = loadCommands(ROOT, config);
+function resolveRoot(args = { flags: {}, options: {} }) {
+  return resolve(args.options?.root || process.env.ONECMD_ROOT || ROOT);
+}
+
+function contextPaths(args) {
+  const root = resolveRoot(args);
+  if (!existsSync(join(root, "onecmd.toml"))) {
+    throw new Error(`未找到命令库：${root}（缺少 onecmd.toml，可用 --root <dir> 指定）`);
+  }
   const home = resolve(args.options.home || os.homedir());
   const cwd = resolve(args.options.cwd || process.cwd());
-  return { config, commands, home, cwd };
+  return { root, home, cwd };
+}
+
+function buildContext(args) {
+  const { root, home, cwd } = contextPaths(args);
+  const config = loadConfig(root);
+  const commands = loadCommands(root, config);
+  return { config, commands, home, cwd, root };
 }
 
 function selectCommands(config, commands, args, groups) {
@@ -153,6 +190,18 @@ function selectCommands(config, commands, args, groups) {
     (c) =>
       groups.includes(c.group) && (args.category.length === 0 || args.category.includes(c.category))
   );
+}
+
+function commandJson(c) {
+  return {
+    name: c.name,
+    group: c.group,
+    category: c.category,
+    title: c.data.title,
+    description: c.data.description,
+    args: c.data.args ?? [],
+    tags: c.data.tags ?? []
+  };
 }
 
 function runSync(args) {
@@ -176,6 +225,7 @@ function runSync(args) {
     prune: !!args.flags.prune,
     force: !!args.flags.force
   });
+  if (result.stateWarning) console.error(`! ${result.stateWarning}`);
 
   console.log(
     `onecmd sync · 目标 ${targets.join(", ")} · 群组 ${groups.join(", ")} · ${selected.length} 条命令` +
@@ -250,21 +300,7 @@ function runList(args) {
   const groups = resolveGroups(config, { group: args.group, profile: args.options.profile });
   const selected = selectCommands(config, commands, args, groups);
   if (args.flags.json) {
-    console.log(
-      JSON.stringify(
-        selected.map((c) => ({
-          name: c.name,
-          group: c.group,
-          category: c.category,
-          title: c.data.title,
-          description: c.data.description,
-          args: c.data.args ?? [],
-          tags: c.data.tags ?? []
-        })),
-        null,
-        2
-      )
-    );
+    console.log(JSON.stringify(selected.map(commandJson), null, 2));
     return 0;
   }
   for (const g of groups) {
@@ -277,6 +313,62 @@ function runList(args) {
     }
   }
   console.log(`\n共 ${selected.length} 条命令`);
+  return 0;
+}
+
+function runSearch(args) {
+  const { config, commands } = buildContext(args);
+  const query = args._.join(" ").trim();
+  if (!query)
+    throw new Error(
+      "用法：onecmd search <关键词...> [--group ...] [--category ...] [--profile ...] [--json]"
+    );
+  const groups = resolveGroups(config, { group: args.group, profile: args.options.profile });
+  const selected = selectCommands(config, commands, args, groups);
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+  const scored = [];
+  for (const c of selected) {
+    const name = String(c.name).toLowerCase();
+    const title = String(c.data.title ?? "").toLowerCase();
+    const description = String(c.data.description ?? "").toLowerCase();
+    const tags = (c.data.tags ?? []).map((t) => String(t).toLowerCase());
+    const haystack = [name, title, description, ...tags].join("\n");
+    if (!terms.every((t) => haystack.includes(t))) continue;
+    let score = 0;
+    for (const t of terms) {
+      if (name === t) score += 10;
+      else if (name.includes(t)) score += 5;
+      if (title.includes(t)) score += 3;
+      if (description.includes(t)) score += 1;
+      if (tags.includes(t)) score += 2;
+    }
+    scored.push({ c, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name));
+
+  if (args.flags.json) {
+    console.log(
+      JSON.stringify(
+        scored.map(({ c }) => commandJson(c)),
+        null,
+        2
+      )
+    );
+    return 0;
+  }
+  if (scored.length === 0) {
+    console.log(`未找到匹配「${query}」的命令`);
+    return 0;
+  }
+  console.log(`共 ${scored.length} 条匹配「${query}」的命令\n`);
+  const nameWidth = Math.max(...scored.map(({ c }) => c.name.length));
+  const categoryWidth = Math.max(...scored.map(({ c }) => `${c.group}/${c.category}`.length));
+  for (const { c } of scored) {
+    console.log(
+      `  ${c.name.padEnd(nameWidth)}  ${`${c.group}/${c.category}`.padEnd(categoryWidth)}  ${c.data.title} — ${c.data.description}`
+    );
+  }
   return 0;
 }
 
@@ -308,6 +400,146 @@ function runShow(args) {
   return 0;
 }
 
+function runUninstall(args) {
+  const home = resolve(args.options.home || os.homedir());
+  const result = uninstall({
+    home,
+    targets: args.target,
+    dryRun: !!args.flags["dry-run"],
+    force: !!args.flags.force
+  });
+
+  if (!result.hadState) {
+    console.log(`未找到同步记录：${result.stateFile}\n没有需要卸载的受管文件。`);
+    return 0;
+  }
+  if (result.summaries.length === 0) {
+    console.log(
+      `状态文件中没有${args.target.length ? `目标 ${args.target.join(", ")} 的` : ""}同步记录。`
+    );
+    return 0;
+  }
+
+  console.log(
+    `onecmd uninstall · 目标 ${result.summaries.map((s) => s.target).join(", ")}` +
+      (result.dryRun ? " · dry-run" : "")
+  );
+  for (const s of result.summaries) {
+    console.log(`\n[${s.target}] → ${displayDir(s.dir, home)}`);
+    for (const a of s.actions) {
+      if (a.type === "remove") console.log(`  - ${a.relPath}（已删除）`);
+      else if (a.type === "force-remove") console.log(`  - ${a.relPath}（已删除，含本地修改）`);
+      else if (a.type === "keep")
+        console.log(`  ! ${a.relPath}（本地已修改，保留；确认后可用 --force）`);
+      else if (a.type === "missing") console.log(`  · ${a.relPath}（已不存在）`);
+      else if (a.type === "unsafe")
+        console.log(`  ! ${a.relPath}（路径越界，已跳过；请检查状态文件）`);
+    }
+    const { remove, "force-remove": forced, keep, missing, unsafe } = s.counts;
+    console.log(
+      `  ${[
+        `删除 ${remove}`,
+        ...(forced ? [`强制删除 ${forced}`] : []),
+        ...(keep ? [`保留 ${keep}`] : []),
+        ...(missing ? [`已不存在 ${missing}`] : []),
+        ...(unsafe ? [`异常 ${unsafe}`] : [])
+      ].join(" · ")}`
+    );
+  }
+
+  console.log("");
+  if (result.dryRun) {
+    console.log("（dry-run）以上为计划，未删除任何文件、未修改状态文件");
+  } else {
+    console.log(
+      `完成：删除 ${result.totals.remove}` +
+        (result.totals["force-remove"] ? ` + 强制删除 ${result.totals["force-remove"]}` : "") +
+        ` · 保留 ${result.totals.keep} · 已不存在 ${result.totals.missing}` +
+        (result.stateFileWritten ? `\n已更新状态文件：${result.stateFile}` : "")
+    );
+  }
+  if (result.totals.keep > 0)
+    console.log(
+      "提示：保留的是被本地修改过的文件，不再受 onecmd 管理；确认不需要后可手动删除或加 --force。"
+    );
+  if (result.totals.unsafe > 0) console.log("提示：状态文件中有越界路径，已跳过；请检查该文件。");
+  return result.totals.unsafe > 0 ? 1 : 0;
+}
+
+function runDoctor(args) {
+  const { root, home } = contextPaths(args);
+  const report = collectDiagnostics({ root, home, version: PKG.version });
+  console.log(`onecmd doctor · ${root}`);
+  const icon = { ok: "✓", warn: "!", info: "·", fail: "✗" };
+  for (const c of report.checks) {
+    console.log(`${icon[c.level]} ${c.title}`);
+    for (const d of c.details) console.log(`    ${d}`);
+  }
+  console.log(
+    `\n${report.failures ? "✗" : "✓"} ${report.passed} 项正常 · ${report.warnings} 项提示 · ${report.failures} 项需要处理`
+  );
+  return report.failures > 0 ? 1 : 0;
+}
+
+function runNew(args) {
+  const name = args._[0];
+  if (!name)
+    throw new Error(
+      "用法：onecmd new <name> --category <小类> --title <标题> --description <描述> [--tags a,b] [--dry-run]"
+    );
+  const { config, commands, root } = buildContext(args);
+  if (!NAME_RE.test(name))
+    throw new Error(`命令名不合法: ${name}（小写字母开头，只含小写字母、数字与连字符）`);
+  const category = args.options.category || args.category[0];
+  if (!category) throw new Error("缺少 --category（命令所属小类，见 onecmd list）");
+  if (!config.categoryToGroup[category])
+    throw new Error(
+      `未知小类: ${category}（可选：${Object.keys(config.categoryToGroup).join(", ")}）`
+    );
+  const title = args.options.title;
+  const description = args.options.description;
+  if (!title) throw new Error("缺少 --title");
+  if (!description) throw new Error("缺少 --description");
+  const tags = args.options.tags
+    ? String(args.options.tags)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [category];
+
+  if (root.split(sep).includes("node_modules")) {
+    throw new Error(
+      "当前命令库位于 node_modules 中（npm 安装的包副本）。请先 fork/clone 仓库，或用 --root <dir> 指向你自己的命令库后再运行 new。"
+    );
+  }
+  if (commands.some((c) => c.name === name)) throw new Error(`命令名已存在: ${name}`);
+
+  const guardrails = config.guardrailsByCategory[category] ?? [];
+  const text = scaffoldCommandText({ name, title, description, tags, guardrails });
+  const checked = lintCommandText(text, { name, guardrails });
+  if (checked.errors.length) {
+    throw new Error(`生成的命令骨架未通过校验：\n  - ${checked.errors.join("\n  - ")}`);
+  }
+  if (commands.some((c) => c.data.title === checked.data.title)) {
+    throw new Error(`title 已被其他命令使用: ${title}`);
+  }
+
+  const rel = `commands/${category}/${name}.md`;
+  if (existsSync(join(root, rel))) throw new Error(`文件已存在: ${rel}`);
+  if (args.flags["dry-run"]) {
+    process.stdout.write(text);
+    return 0;
+  }
+  mkdirSync(dirname(join(root, rel)), { recursive: true });
+  writeFileSync(join(root, rel), text);
+  console.log(`✓ 已创建 ${rel}`);
+  console.log("下一步：");
+  console.log("  1. 补全正文里的「待补充」段落，写清输入、步骤与输出形状");
+  console.log("  2. npm run index   # 刷新 docs/catalog.md");
+  console.log("  3. npm run check   # lint + 格式 + 测试");
+  return 0;
+}
+
 function runLint(argv) {
   const res = spawnSync(process.execPath, [join(ROOT, "scripts", "lint.mjs"), ...argv], {
     stdio: "inherit"
@@ -322,8 +554,7 @@ function main() {
     return 0;
   }
   if (argv[0] === "--version" || argv[0] === "-v") {
-    const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-    console.log(pkg.version);
+    console.log(PKG.version);
     return 0;
   }
   const command = argv[0];
@@ -337,7 +568,13 @@ function main() {
   if (command === "sync") return runSync(args);
   if (command === "list") return runList(args);
   if (command === "show") return runShow(args);
-  throw new Error(`未知子命令: ${command}（可用：sync / list / show / lint）`);
+  if (command === "search") return runSearch(args);
+  if (command === "uninstall") return runUninstall(args);
+  if (command === "doctor") return runDoctor(args);
+  if (command === "new") return runNew(args);
+  throw new Error(
+    `未知子命令: ${command}（可用：sync / list / show / search / uninstall / doctor / new / lint）`
+  );
 }
 
 try {

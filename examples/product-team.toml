@@ -1,0 +1,30 @@
+# 示例：办公 + 营销 + 产品团队的命令库
+# 使用方法见 docs/examples.md 第 4 节：
+#   cp examples/product-team.toml onecmd.toml
+#   只保留 commands/ 下的 office、writing、docs、marketing、sales、product
+#   npm run lint  # 应显示 6 个小类、0 个问题
+# 团队场景会把 Claude 命令同步为全局，把 Cursor 命令写入当前项目目录
+# （当前项目用 --cwd 指定，缺省为运行命令时所在目录）。
+
+[repo]
+name = "team-commands"
+schema = "schema/command.schema.json"
+
+[sync]
+targets = ["claude", "cursor"]
+
+[groups]
+work = ["office", "writing", "docs"]
+growth = ["marketing", "sales", "product"]
+
+[group_titles]
+work = "办公"
+growth = "商业与营销"
+
+[profiles]
+team = ["work", "growth"]
+everything = ["*"]
+
+[guardrails]
+marketing = ["不夸大"]
+sales = ["不夸大"]

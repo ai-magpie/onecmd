@@ -1,8 +1,16 @@
 // sync 引擎：选择命令 → 编译 → 对比现状 → 写入 → 记录 manifest
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmdirSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { TARGETS, compileCommand } from "./compile.mjs";
 
 export function sha256(text) {
@@ -57,16 +65,37 @@ export function stateFilePath(home) {
   return join(home, ".onecmd", "state.json");
 }
 
-function loadState(home) {
+/**
+ * 读取状态文件，结构损坏时返回 valid=false、空状态，并且不抛异常。
+ * sync 对损坏状态保持「按空状态处理」的宽容策略；doctor / uninstall 则据此明确报告。
+ */
+export function readState(home) {
   const file = stateFilePath(home);
-  if (!existsSync(file)) return { version: 1, targets: {} };
+  if (!existsSync(file)) {
+    return { state: { version: 1, targets: {} }, exists: false, valid: true, file };
+  }
   try {
     const parsed = JSON.parse(readFileSync(file, "utf8"));
-    if (!parsed || typeof parsed !== "object") throw new Error("bad state");
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed) ||
+      (parsed.targets !== undefined &&
+        (typeof parsed.targets !== "object" ||
+          parsed.targets === null ||
+          Array.isArray(parsed.targets)))
+    )
+      throw new Error("结构不是 { version, targets }");
     parsed.targets ??= {};
-    return parsed;
-  } catch {
-    return { version: 1, targets: {} };
+    return { state: parsed, exists: true, valid: true, file };
+  } catch (error) {
+    return {
+      state: { version: 1, targets: {} },
+      exists: true,
+      valid: false,
+      error: error.message,
+      file
+    };
   }
 }
 
@@ -83,7 +112,8 @@ export function sync({
   force = false
 }) {
   const readonly = dryRun || check;
-  const state = loadState(home);
+  const stateInfo = readState(home);
+  const state = stateInfo.state;
   const summaries = [];
 
   for (const targetName of targets) {
@@ -181,6 +211,125 @@ export function sync({
     readonly,
     dryRun,
     check,
-    stateFile: stateFilePath(home)
+    stateFile: stateFilePath(home),
+    stateWarning:
+      stateInfo.exists && !stateInfo.valid
+        ? `状态文件无法解析，已按空状态处理（${stateInfo.error}）：${stateInfo.file}`
+        : null
+  };
+}
+
+function isInsideDir(dir, target) {
+  const rel = relative(dir, target);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+// 删除文件后，自底向上删除空的子目录；目标目录本身（可能还有用户自己的命令）绝不动
+// 删除文件后，自底向上删除空的子目录；目标目录本身（可能还有用户自己的命令）绝不动
+function removeEmptyParents(rootDir, deletedFile) {
+  let current = dirname(deletedFile);
+  while (current !== rootDir && isInsideDir(rootDir, current)) {
+    try {
+      if (readdirSync(current).length > 0) break;
+      rmdirSync(current);
+    } catch {
+      break;
+    }
+    current = dirname(current);
+  }
+}
+
+/**
+ * 卸载 onecmd 曾经生成的文件（依赖 ~/.onecmd/state.json 的清单）。
+ *
+ * - 只删除内容仍与上次生成一致的受管文件；被本地修改过的文件默认保留并提示。
+ * - force=true 时连本地修改过的文件也一起删除。
+ * - dryRun=true 只返回计划，不改文件与状态。
+ * - 处理到的目标会从清单中移除（表示不再管理）；保留的本地修改文件由用户自行处置。
+ */
+export function uninstall({ home, targets = [], dryRun = false, force = false }) {
+  const stateInfo = readState(home);
+  if (stateInfo.exists && !stateInfo.valid) {
+    throw new Error(
+      `状态文件损坏，无法确定哪些文件由 onecmd 生成：${stateInfo.file}（${stateInfo.error}）。` +
+        "请先备份并手动检查，或删除该文件后重新运行 onecmd sync。"
+    );
+  }
+
+  for (const t of targets) {
+    if (!TARGETS[t]) {
+      throw new Error(`未知目标: ${t}（可选：${Object.keys(TARGETS).join(", ")}）`);
+    }
+  }
+
+  const state = stateInfo.state;
+  const entries = Object.entries(state.targets).filter(
+    ([, record]) => targets.length === 0 || targets.includes(record.target)
+  );
+
+  const summaries = [];
+  let stateChanged = false;
+  for (const [key, record] of entries) {
+    const dir = resolve(record.dir);
+    const actions = [];
+    const files = record.files && typeof record.files === "object" ? record.files : {};
+
+    for (const [relPath, meta] of Object.entries(files)) {
+      const destPath = resolve(dir, relPath);
+      if (!isInsideDir(dir, destPath)) {
+        actions.push({ type: "unsafe", relPath, destPath });
+        continue;
+      }
+      if (!existsSync(destPath)) {
+        actions.push({ type: "missing", relPath, destPath });
+        continue;
+      }
+      const current = readFileSync(destPath);
+      const expected = meta?.outputHash;
+      const modified = !expected || sha256(current) !== expected;
+      if (modified && !force) {
+        actions.push({ type: "keep", relPath, destPath });
+        continue;
+      }
+      actions.push({ type: modified ? "force-remove" : "remove", relPath, destPath });
+    }
+
+    if (!dryRun) {
+      for (const action of actions) {
+        if (action.type === "remove" || action.type === "force-remove") {
+          rmSync(action.destPath, { force: true });
+          removeEmptyParents(dir, action.destPath);
+        }
+      }
+      // 清单里有越界路径时保留该记录，方便用户检查状态文件，不静默遗忘
+      if (!actions.some((a) => a.type === "unsafe")) {
+        delete state.targets[key];
+        stateChanged = true;
+      }
+    }
+
+    const counts = { remove: 0, "force-remove": 0, keep: 0, missing: 0, unsafe: 0 };
+    for (const action of actions) counts[action.type]++;
+    summaries.push({ target: record.target, dir, key, actions, counts });
+  }
+
+  let stateFileWritten = false;
+  if (!dryRun && stateChanged) {
+    mkdirSync(dirname(stateInfo.file), { recursive: true });
+    writeFileSync(stateInfo.file, JSON.stringify(state, null, 2) + "\n");
+    stateFileWritten = true;
+  }
+
+  const totals = { remove: 0, "force-remove": 0, keep: 0, missing: 0, unsafe: 0 };
+  for (const s of summaries) for (const k of Object.keys(totals)) totals[k] += s.counts[k];
+
+  return {
+    summaries,
+    totals,
+    dryRun,
+    force,
+    stateFile: stateInfo.file,
+    stateFileWritten,
+    hadState: stateInfo.exists
   };
 }

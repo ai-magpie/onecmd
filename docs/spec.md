@@ -69,9 +69,15 @@ JSON Schema 见 [`schema/command.schema.json`](../schema/command.schema.json)。
 
 ### context 白名单
 
-`context` 里只允许只读命令，避免命令在"准备阶段"就改动系统。当前允许的前缀：
+`context` 里只允许**只读**命令，避免命令在"准备阶段"就改动系统。校验分两层（实现见 [`src/context.mjs`](../src/context.mjs)）：
 
-`git status` · `git diff` · `git log` · `git branch` · `git tag` · `git reflog` · `git show` · `git rev-parse` · `git ls-files` · `git blame` · `df` · `du` · `ls` · `pwd`
+1. **字符白名单**：只允许字母、数字、空格与 `@ % + = : , . / _ ~ -`，拒绝 `; & | < > $ ( ) { } * ? !`、引号、反斜杠、换行等 shell 元字符；不允许首尾空白、连续空格或 `~` 开头的参数。
+2. **子命令参数白名单**：
+   - `git` 只允许 `status`、`diff`、`log`、`show`、`branch`、`tag`、`reflog`、`rev-parse`、`ls-files`、`blame`，且每个子命令只接受已知只读参数（例如 `git diff --staged --stat`、`git log --oneline -10`、`git branch --show-current`）；`--output`、`--no-index`、`--ext-diff`、`-c` 等一律拒绝。
+   - 非 git 命令只允许 `ls`（仅当前目录）、`pwd`、`df`、`du`（只带安全参数，不接受 `~` 或越界路径）。
+   - 不支持管道、重定向、`&&` / `||` / `;`、命令替换、子 shell 或任何脚本。需要组合输出时，拆成多条白名单命令，或直接在命令里写清要看什么。
+
+lint 会拒绝不合规的 `context`；编译渲染时还会再校验一次，绕过 lint 直接编译同样会失败。**不要为了自动化程度放宽白名单**；新增白名单项必须说明为什么只读并补充测试。
 
 ## 3. 正文五段
 
@@ -128,11 +134,16 @@ JSON Schema 见 [`schema/command.schema.json`](../schema/command.schema.json)。
 node scripts/lint.mjs               # 校验全部命令
 node scripts/lint.mjs --index       # 校验并重新生成 docs/catalog.md
 node scripts/lint.mjs --check-index # CI 用：校验并确认目录是最新的
-node --test                         # 运行编译器与同步引擎测试
+node scripts/lint.mjs --root <dir>  # 校验另一个命令库（或设 ONECMD_ROOT）
+node --test                         # 单元测试、golden 快照与 CLI 端到端测试
+UPDATE_GOLDEN=1 npm test            # 有意改动编译输出后刷新 tests/golden/ 并审阅 diff
+npm run test:pack                   # npm pack → 临时安装 → 运行安装后的 CLI
 npm run check                       # lint + format:check + test（CI 执行这一条）
 ```
 
-lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名与 title 唯一、tags 格式，以及模板变量（只允许 `{{args}}` / `{{input}}` / `{{1}}..{{n}}`，声明了 `args` 必须在正文用到，`{{n}}` 不能越界）。
+lint 与规则测试共用 [`src/lint.mjs`](../src/lint.mjs)，CLI 入口在 `scripts/lint.mjs`。Node ≥ 22。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名与 title 唯一、tags 格式、未知小类目录与未知护栏键，以及模板变量（只允许 `{{args}}` / `{{input}}` / `{{1}}..{{n}}`，声明了 `args` 必须在正文用到，`{{n}}` 不能越界）。
+
+版本号唯一来源是 `package.json`（`onecmd.toml` 不记录版本）；`npm run release:check` 在打标签时校验标签、`package.json`、`package-lock.json` 与 `CHANGELOG.md` 一致。
 
 排版由 `.editorconfig`、`.gitattributes` 与 `.prettierrc.json5` 约束（与 `ai-magpie/magpie` 对齐）：UTF-8、LF、末尾换行、2 空格缩进；`proseWrap: "preserve"` 不硬折中文段落，Markdown 行尾两个空格的换行语法由 `[*.md] trim_trailing_whitespace = false` 保留。Prettier 仅作为开发依赖，运行时与命令本身仍零第三方依赖；`docs/catalog.md` 是生成物，列在 `.prettierignore` 中，由 `npm run index` 刷新。
 
@@ -156,7 +167,10 @@ lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件�
 - 增量同步四种动作：`create`、`update`（磁盘内容仍是上次生成的内容）、`unchanged`、`conflict`（被本地改过，默认跳过，`--force` 覆盖）。
 - `--prune` 清理上次生成、本次不再选中的文件，只删内容仍与上次生成一致的；本地改过的保留并继续记录。
 - `--dry-run` / `--check` 不写任何文件；`--check` 在存在创建、更新、覆盖、冲突或待清理项时退出码为 1。
-- `--profile`、`--group`、`--category` 过滤命令；`--dest target=dir`、`--home`、`--cwd` 覆盖目录。
+- `--profile`、`--group`、`--category` 过滤命令；`--dest target=dir`、`--home`、`--cwd` 覆盖目录；`--root <dir>` 指定另一个命令库。
+- 状态文件损坏时 `sync` 按空状态处理并在 stderr 给出警告；`uninstall` 与 `doctor` 会明确报告，不猜测删除。
+- `onecmd uninstall` 依据 `state.json` 清理受管文件：默认只删内容仍与上次生成一致的文件，保留本地修改；`--force` 才删除本地修改过的受管文件；清理后空的小类子目录会被移除，但目标根目录保留；清单里的越界路径不会删除且记录会保留供人工检查。详见 README 的「安全模型与卸载」。
+- `onecmd doctor` 只读诊断运行环境、配置、lint、目录一致性、状态文件与受管文件状态；`onecmd new` 生成符合本规范且自动带上小类护栏关键词的命令骨架。
 
 命令是纯 Markdown 文件，不依赖 CLI 也可以手动复制：
 

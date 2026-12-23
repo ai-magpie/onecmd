@@ -1,0 +1,30 @@
+{
+  "target": "gemini",
+  "entries": [
+    {
+      "id": "git/commit",
+      "relPath": "commit.toml",
+      "content": "description = \"按仓库现有风格生成提交信息并提交暂存区改动\"\nprompt = \"\"\"\n## 现场数据\n\n先只读执行以下命令，并以其输出作为输入，不要修改任何文件：\n\n- `git diff --staged --stat`\n- `git diff --staged`\n- `git log -10 --pretty=format:%s`\n\n## Task\n\n根据暂存区改动，生成一条符合仓库现有风格的提交信息，并完成一次提交。\n\n## Inputs\n\n- 用户补充：{{args}}\n- 现场数据：由 `context` 注入的暂存区 diff 与最近 10 条提交标题\n\n## Steps\n\n1. 若暂存区为空，停止并提示用户，不要自动 `git add`。\n2. 从最近 10 条提交归纳格式（Conventional Commits / 中文 / 英文），沿用其风格。\n3. 生成标题：≤ 72 字符，祈使语气；用户 `hint` 里的意图优先体现。\n4. 必要时写正文，只写\"为什么\"，不重复 diff 中肉眼可见的内容。\n5. 执行 `git commit`，不要 push。\n\n## Output\n\n三行以内：提交哈希、标题、变更文件数。\n\n## Guardrails\n\n- 不 push、不改写历史、不跳过 hooks、不添加 AI 署名行。\n- 改动意图不明确时先提问，不要编造。\n\"\"\"\n"
+    },
+    {
+      "id": "code/review",
+      "relPath": "review.toml",
+      "content": "description = \"提交前审查未提交的改动并给出阻塞、建议、小问题三档意见\"\nprompt = \"\"\"\n## 现场数据\n\n先只读执行以下命令，并以其输出作为输入，不要修改任何文件：\n\n- `git status --short`\n- `git diff`\n- `git diff --staged`\n\n## Task\n\n在提交前审查本地尚未提交的改动，提前发现问题。\n\n## Inputs\n\n- 选项：{{args}}（`staged=true` 时只看暂存区，否则看全部未提交改动）\n- 现场数据：由 `context` 注入的 status 与 diff\n\n## Steps\n\n1. 确定审查范围；若改动为空，直接告知并停止。\n2. 通读 diff，并查看改动函数的调用方与相关测试。\n3. 按三档给意见：\n   - 阻塞：正确性错误、边界遗漏、安全问题、破坏既有行为\n   - 建议：可维护性、错误处理、测试缺口\n   - 小问题：命名、重复、可读性\n4. 每条意见带 `文件:行号`、问题说明与具体改法。\n5. 给出结论：可以提交 / 建议修改后再提交，并列出最值得改的 2–3 条。\n\n## Output\n\nMarkdown 评审清单：结论 → 阻塞 → 建议 → 小问题。\n\n## Guardrails\n\n- 只审查，不直接改代码。\n- 只评本次改动；与改动直接相关的历史问题可以提，但要标明\"存量\"。\n- 不把纯风格偏好当阻塞项；项目有明确规范时以规范为准。\n\"\"\"\n"
+    },
+    {
+      "id": "git/changelog",
+      "relPath": "changelog.toml",
+      "content": "description = \"把指定提交区间整理成分组的、面向用户的变更日志\"\nprompt = \"\"\"\n## 现场数据\n\n先只读执行以下命令，并以其输出作为输入，不要修改任何文件：\n\n- `git tag --sort=-creatordate`\n- `git log --oneline -30`\n\n## Task\n\n把两个版本之间的提交整理成一份面向用户的变更日志。\n\n## Inputs\n\n- 区间：`{{args}}`（`from` 缺省为最近 tag，`to` 缺省为 HEAD）\n- 现场数据：由 `context` 注入的最近 tag 与提交\n\n## Steps\n\n1. 确定区间，读取 `git log --oneline <from>..<to>` 与必要的提交正文。\n2. 按类型分组：新增、变更、修复、移除、安全；有破坏性变更时置顶单列。\n3. 用用户能看懂的话描述变化（\"现在可以…\"），不照抄 commit message，不写哈希。\n4. 合并重复项；跳过纯内部重构、CI、依赖升级，除非影响用户。\n5. 版本号与日期留占位符，等用户填写或按仓库规范推导。\n\n## Output\n\n一个 Markdown 代码块：`## [版本] - 日期` 加分组条目；破坏性变更单独标注迁移方式。\n\n## Guardrails\n\n- 不编造区间内不存在的变更。\n- 不把内部重构包装成新功能。\n- 无法判断是否用户可见时，归入\"其他\"并标注原文，交给用户取舍。\n\"\"\"\n"
+    },
+    {
+      "id": "audio/make-tts",
+      "relPath": "make-tts.toml",
+      "content": "description = \"把文稿生成音频文件，控制分段、语速与格式并校验时长\"\nprompt = \"\"\"\n## Task\n\n把一份文稿转成可以直接播放或导入剪辑软件的语音音频文件。\n\n## Inputs\n\n- 文稿内容或文件路径、目标时长、语速与音色偏好、输出路径：{{args}}\n\n## Steps\n\n1. 确认文稿与输出要求：语言、语速、音色、输出格式（mp3 / wav / m4a）与路径。\n2. 预处理文稿：按段落与句子切分，标注停顿，处理数字、英文缩写与多音字的读法。\n3. 检查可用工具：系统语音（say / spd-say）、edge-tts、云端 TTS 或 ffmpeg，记录可用项与是否需要密钥。\n4. 生成语音到临时分段，再合并为完整音频；统一音量与静音间隔。\n5. 校验：文件存在、可播放、时长与文稿字数大致匹配、无明显截断。\n6. 没有可用 TTS 工具时：说明原因并交付分段好的配音稿与停顿标记，不谎报已生成音频。\n7. 报告文件路径、时长、格式与使用的音色。\n\n## Output\n\n文稿预处理说明 → 使用的工具与音色 → 文件路径与格式 → 时长校验 → 降级说明（如有）。\n\n## Guardrails\n\n- 不假装成功：工具缺失或合成失败时明确说明并交付配音稿，不谎报已生成音频。\n- 不编造数据与文稿内容；数字与专有名词读法不确定时标注提醒试听。\n- 不侵犯版权：不克隆他人声音，不使用未授权音色与受版权保护的素材。\n\"\"\"\n"
+    },
+    {
+      "id": "fixture/limited",
+      "relPath": null,
+      "content": null
+    }
+  ]
+}
