@@ -51,6 +51,30 @@ function lintCommand(file, category, guardrailsByCategory) {
   if (!data.description) errors.push('缺少 description');
   else if ([...String(data.description)].length > MAX_DESC) errors.push(`description 超过 ${MAX_DESC} 字符（当前 ${[...String(data.description)].length}）`);
   if (!Array.isArray(data.tags) || data.tags.length === 0) errors.push('tags 不能为空');
+  else {
+    if (new Set(data.tags).size !== data.tags.length) errors.push('tags 存在重复项');
+    for (const t of data.tags) if (!NAME_RE.test(String(t))) errors.push(`tag 格式不合法: ${t}`);
+  }
+
+  // 模板变量：只能使用 {{args}}、{{input}}、{{1}}..{{n}}，且声明的参数必须被正文用到
+  const argCount = Array.isArray(data.args) ? data.args.length : 0;
+  let usedTemplate = false;
+  const tplRe = /\{\{\s*([^{}]*?)\s*\}\}/g;
+  let tplMatch;
+  while ((tplMatch = tplRe.exec(body))) {
+    const token = tplMatch[1];
+    if (token === 'args' || token === 'input') { usedTemplate = true; continue; }
+    if (/^\d+$/.test(token)) {
+      usedTemplate = true;
+      const n = Number(token);
+      if (n < 1 || n > argCount) errors.push(`正文使用了 {{${n}}}，但只声明了 ${argCount} 个参数`);
+      continue;
+    }
+    errors.push(`未知模板变量: {{${token}}}`);
+  }
+  if (/\{\{/.test(body.replace(tplRe, ''))) errors.push('正文存在未闭合的 {{ 占位符');
+  if (argCount > 0 && !usedTemplate) errors.push('声明了 args 但正文未使用任何 {{args}} / {{n}}');
+  if (argCount === 0 && usedTemplate) errors.push('正文使用了参数占位符但未声明 args');
 
   if (data.args !== undefined) {
     if (!Array.isArray(data.args)) errors.push('args 必须是列表');
@@ -176,11 +200,17 @@ for (const dir of dirs) {
 
 // 全局唯一性
 const seen = new Map();
+const seenTitles = new Map();
 for (const r of results) {
   if (seen.has(r.name)) {
     seen.get(r.name).errors.push(`命令名重复: 与 commands/${r.category}/${r.name}.md 冲突`);
     r.errors.push(`命令名重复: 与 commands/${seen.get(r.name).category}/${seen.get(r.name).name}.md 冲突`);
   } else seen.set(r.name, r);
+  const title = r.data.title;
+  if (title) {
+    if (seenTitles.has(title)) r.errors.push(`title 与 commands/${seenTitles.get(title)} 重复: ${title}`);
+    else seenTitles.set(title, `${r.category}/${r.name}.md`);
+  }
 }
 
 // 护栏键必须对应已有群组或小类

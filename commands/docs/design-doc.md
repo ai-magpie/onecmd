@@ -14,6 +14,7 @@ tags: [docs, design]
 
 ## Inputs
 - 问题与想法：用户描述的背景、目标、约束
+- 关键约束补充：{{args}}（`constraints` 可选）
 - 现状：相关系统、代码或数据情况（用户提供或现场调研）
 
 ## Steps

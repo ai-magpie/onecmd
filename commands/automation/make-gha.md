@@ -26,7 +26,7 @@ tags: [automation, github-actions, ci]
    - 顶层 `permissions` 最小化（默认 `contents: read`，需要时再单独提权）。
    - 固定 action 主版本（如 `actions/checkout@v4`），不使用来历不明的第三方 action。
    - 配置依赖缓存，设置超时 `timeout-minutes` 与并发 `concurrency` 取消旧运行。
-   - 密钥统一走 `${{ secrets.* }}`，不打印到日志。
+   - 密钥统一通过 `secrets` 上下文引用（如 `secrets.NPM_TOKEN`），不打印到日志。
 4. 逐段解释关键配置，标出需要用户替换的占位符。
 5. 给出本地验证：用 `act` 试跑、或把命令逐条在本地执行；给出 `yamllint` 或语法检查方式。
 6. 提醒提交前先审查再运行，尤其是带写权限或发布步骤的工作流。

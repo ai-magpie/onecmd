@@ -126,7 +126,7 @@ node scripts/lint.mjs --check-index # CI 用：校验并确认目录是最新的
 node --test                         # 运行编译器与同步引擎测试
 ```
 
-lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名唯一。
+lint 零依赖，Node ≥ 20。检查项：frontmatter 字段与长度、文件名一致、参数合法性、`context` 只读白名单、五段结构、80 行上限、群组护栏、危险模式、命令名与 title 唯一、tags 格式，以及模板变量（只允许 `{{args}}` / `{{input}}` / `{{1}}..{{n}}`，声明了 `args` 必须在正文用到，`{{n}}` 不能越界）。
 
 ## 7. 编译与同步（`onecmd sync`）
 
