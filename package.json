@@ -1,6 +1,6 @@
 {
   "name": "@ai-magpie/onecmd",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "个人命令库：一个 Markdown 文件解决一类问题，编译同步到 Claude Code / Codex / Cursor / Copilot / Gemini CLI",
   "type": "module",
   "bin": {

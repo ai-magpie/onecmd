@@ -2,6 +2,13 @@
 
 本文件记录 onecmd 的所有用户可见变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。在 0.x 阶段，破坏性变更会提升次版本号并在下方明确说明。
 
+## [0.3.1] - 2026-12-23
+
+### Fixed
+
+- 修复 `tests/sync.test.mjs` 中 `targetDir` / `stateFilePath` 断言硬编码 POSIX 路径导致 Windows CI 失败的问题；测试改用 `path.join` / `resolve`，跨平台一致。
+- 补充首次发布引导说明：npm 目前不支持为尚不存在的包配置 Trusted Publisher，`0.3.1` 是建议通过 `RELEASING.md` 手动引导首次发布的版本；`0.3.0` 准备期间因上述 Windows 测试问题未发布到 npm，标签保留作历史记录。
+
 ## [0.3.0] - 2026-12-23
 
 这是项目定位为「模板优先的个人命令库」后的第一个版本，重点是把安全边界、开源治理与发布流程补齐。
@@ -65,5 +72,6 @@
 
 - 修正各命令的输入与输出措辞，使其与 declared args 实际接线一致。
 
+[0.3.1]: https://github.com/ai-magpie/onecmd/releases/tag/v0.3.1
 [0.3.0]: https://github.com/ai-magpie/onecmd/releases/tag/v0.3.0
 [0.2.0]: https://github.com/ai-magpie/onecmd/releases/tag/v0.2.0

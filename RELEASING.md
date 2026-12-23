@@ -1,6 +1,6 @@
 # 发布流程（维护者）
 
-本文档说明如何为 onecmd 发布新版本。项目使用语义化版本与 Keep a Changelog；从 `0.3.0` 的**首次发布引导完成之后**开始，npm 发布通过 GitHub Actions 的 npm Trusted Publishing（OIDC + provenance）完成，仓库不保存 npm token。
+本文档说明如何为 onecmd 发布新版本。项目使用语义化版本与 Keep a Changelog；从 `0.3.1` 的**首次发布引导完成之后**开始，npm 发布通过 GitHub Actions 的 npm Trusted Publishing（OIDC + provenance）完成，仓库不保存 npm token。
 
 ## 版本规则（0.x 阶段）
 
@@ -12,7 +12,7 @@
 
 ## 一次性准备：首次发布引导与 Trusted Publisher
 
-> **为什么需要这一步**：npm 的 Trusted Publisher 只能配置在**已经存在**的包上，所以一个全新的包名无法直接用 OIDC 发布首版（参见 [npm/documentation#1926](https://github.com/npm/documentation/issues/1926)）。首次发布（当前 `0.3.0`）需要维护者手动完成；之后的版本全部自动带 provenance 发布。
+> **为什么需要这一步**：npm 的 Trusted Publisher 只能配置在**已经存在**的包上，所以一个全新的包名无法直接用 OIDC 发布首版（参见 [npm/documentation#1926](https://github.com/npm/documentation/issues/1926)）。首次发布（当前 `0.3.1`，`0.3.0` 因 Windows CI 测试问题未发布）需要维护者手动完成；之后的版本全部自动带 provenance 发布。
 
 1. **先生成标签但不发布**：按下面「常规发布步骤」的 1–5 步准备好 `vX.Y.Z` 标签并推送。此时仓库变量 `NPM_PUBLISH_ENABLED` 尚未设置，release 工作流会校验版本一致性但**跳过发布作业**，不会失败。
 2. **手动发布首版**（只做一次，需对 npm scope `@ai-magpie` 有发布权限的账号）：
@@ -43,7 +43,7 @@
 
 5. **（可选）启用文档站**：仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。之后每次推送 `main`，`pages` 工作流会运行 `npm run site` 并部署可搜索的命令文档。
 
-首次发布（`0.3.0`）已经手动完成后，**不需要**为它重新运行发布工作流；从下一个版本开始走下面的常规自动化流程。
+首次发布（`0.3.1`）已经手动完成后，**不需要**为它重新运行发布工作流；从下一个版本开始走下面的常规自动化流程。
 
 ## 常规发布步骤
 
