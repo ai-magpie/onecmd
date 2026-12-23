@@ -13,11 +13,14 @@ targets = ["claude", "codex", "gemini"]
 
 [groups]
 dev = ["git", "code", "debug", "ops", "data", "docs"]
-work = ["office", "writing", "career"]
+work = ["office", "writing", "career", "speaking", "people"]
 growth = ["marketing", "sales", "product"]
 learning = ["kid", "learn"]
 invest = ["invest", "portfolio"]
 system = ["disk", "files", "env"]
+life = ["travel", "health", "home", "shopping"]
+affairs = ["legal", "finance"]
+creative = ["design", "media"]
 minds = ["persona", "framework"]
 meta = ["thinking", "meta"]
 
@@ -28,13 +31,16 @@ growth = "商业与营销"
 learning = "学习"
 invest = "投资"
 system = "电脑"
+life = "生活"
+affairs = "法务与财务"
+creative = "内容与设计"
 minds = "人物与框架"
 meta = "元与思维"
 
 # 同步到不同设备时，只启用对应群组
 [profiles]
-work-laptop = ["dev", "work", "growth", "meta"]
-home = ["learning", "invest", "system", "minds", "meta", "work"]
+work-laptop = ["dev", "work", "growth", "creative", "meta"]
+home = ["learning", "invest", "system", "life", "affairs", "minds", "meta", "work"]
 everything = ["*"]
 
 # 护栏关键词：lint 会检查每条命令的 Guardrails 是否包含
@@ -46,4 +52,8 @@ disk = ["只读"]
 persona = ["不冒充"]
 marketing = ["不夸大"]
 sales = ["不夸大"]
+media = ["不夸大"]
 framework = ["不硬套"]
+health = ["不构成医疗建议"]
+legal = ["不构成法律意见"]
+finance = ["不构成财务建议"]

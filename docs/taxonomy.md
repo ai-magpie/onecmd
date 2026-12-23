@@ -3,20 +3,23 @@
 三层结构：**群组（Group）→ 小类（Category）→ 命令（Command）**。
 一个群组 = 一类工作或生活场景，里面管理一组可靠命令。
 
-- **群组是启用与同步单位**，不进入目录：工作电脑只同步 `dev + work + growth + meta`，家里同步 `learning + invest + system + minds + meta + work`。
+- **群组是启用与同步单位**，不进入目录：工作电脑只同步 `dev + work + growth + creative + meta`，家里同步 `learning + invest + system + life + affairs + minds + meta + work`。
 - **小类才是目录**：`commands/<小类>/<命令>.md`，目录只有一级，命令名全局唯一且保持短小。
 - 群组映射与 profile 写在 [`onecmd.toml`](../onecmd.toml)。
 
-**8 个群组 · 23 个小类 · 185 条命令**
+**11 个群组 · 33 个小类 · 245 条命令**
 
 | 群组 | 定位 | 小类 | 命令数 |
 |---|---|---|---|
 | `dev` 研发 | 写代码、排错、发布、数据、技术文档 | git · code · debug · ops · data · docs | 40 |
-| `work` 办公 | 文档、表格、演示、邮件、职场沟通 | office · writing · career | 26 |
+| `work` 办公 | 文档、表格、演示、职场沟通、表达与管理 | office · writing · career · speaking · people | 37 |
 | `growth` 商业与营销 | 营销工作流、销售与客户、产品管理 | marketing · sales · product | 30 |
 | `learning` 学习 | 孩子学习 + 自我学习 | kid · learn | 16 |
 | `invest` 投资 | 研究、估值、持仓纪律与复盘 | invest · portfolio | 17 |
 | `system` 电脑 | 磁盘、文件、本机环境 | disk · files · env | 21 |
+| `life` 生活 | 旅行、健康、居家、购物 | travel · health · home · shopping | 23 |
+| `affairs` 法务与财务 | 合同与维权、个人财务 | legal · finance | 13 |
+| `creative` 内容与设计 | 设计评审与规范、内容创作 | design · media | 13 |
 | `minds` 人物与框架 | 借用人物视角 + 专业理论模型 | persona · framework | 24 |
 | `meta` 元与思维 | 思考决策 + 命令库自身 | thinking · meta | 11 |
 
@@ -35,15 +38,17 @@
 
 **边界**：`code` 不查运行时报错（归 `debug`）；`docs` 只写技术文档，对外汇报归 `work/office`；`ops` 的生产变更先 dry-run，只出方案与命令。
 
-## work 办公（26）
+## work 办公（37）
 
 | 小类 | 管什么 | 命令 |
 |---|---|---|
 | `office`（10） | 周报、纪要、PPT、Excel、邮件、OKR、长文档 | weekly-report · meeting-notes · meeting-to-todos · slide-outline · slide-script · excel-explain · excel-formula · email-draft · okr-draft · doc-extract |
 | `writing`（8） | 润色、翻译、摘要、提纲、压缩、改写、校对 | polish · translate · summarize · outline · reply-draft · condense · rewrite-style · proofread |
 | `career`（8） | 绩效、简历、面试、谈薪、1:1、反馈、难谈话 | self-review · resume · jd-match · interview-prep · salary-talk · one-on-one · feedback · difficult-conversation |
+| `speaking`（5） | 路演、故事化表达、演讲稿、问答预演、演示复盘 | pitch · storytelling · speech-draft · qa-prep · presentation-review |
+| `people`（6） | 面试评估、授权、绩效沟通、团队约定、复盘引导、新人上手 | hiring-interview · delegation · performance-review · team-charter · retro-facilitate · onboarding-plan |
 
-**边界**：`office` 产出办公交付物；`writing` 只处理文字本身；`career` 只基于用户提供的材料，不编造经历。
+**边界**：`office` 产出办公交付物；`writing` 只处理文字本身；`career` 只基于用户提供的材料，不编造经历；`speaking` 面向口头表达，书面稿归 `writing`；`people` 面向管人与协作，不替代 HR 制度与法律意见。
 
 ## growth 商业与营销（30）
 
@@ -84,6 +89,38 @@
 
 **护栏**：`disk` 默认只读，只出报告与方案；不出现递归强制删除；删除只能走废纸篓并逐项确认。`files` 的移动与改名先 dry-run 预览。服务器巡检归 `dev/ops`。
 
+## life 生活（23）
+
+| 小类 | 管什么 | 命令 |
+|---|---|---|
+| `travel`（6） | 行程、行李、签证、预算、目的地调研、应急预案 | trip-plan · packing-list · visa-checklist · travel-budget · destination-guide · trip-contingency |
+| `health`（6） | 体检解读、运动、睡眠、饮食、就诊记录、习惯养成 | checkup-report · exercise-plan · sleep-plan · diet-plan · symptom-log · health-habit |
+| `home`（6） | 菜谱、收纳、家电选购、搬家、维修排查、家务分工 | meal-plan · declutter-plan · appliance-pick · moving-plan · home-repair · chore-split |
+| `shopping`（5） | 比价、选购决策、评价提炼、保修管理、订阅体检 | price-compare · buying-guide · review-digest · warranty-track · subscription-audit |
+
+**边界**：`life` 面向个人与家庭日常，不替代专业医疗、维修与法律意见；`invest` 管投资，`finance` 管日常收支预算。
+**护栏**：`health` 必须写"不构成医疗建议"（不诊断、不推荐用药，危急情况提示立即就医）。
+
+## affairs 法务与财务（13）
+
+| 小类 | 管什么 | 命令 |
+|---|---|---|
+| `legal`（6） | 合同审查、条款解读、隐私政策、投诉维权、纠纷证据、劳动权益 | contract-review · clause-explain · privacy-policy · complaint-letter · dispute-evidence · labor-rights |
+| `finance`（7） | 月度预算、支出体检、个税清单、发票报销、贷款对比、保单体检、储蓄计划 | budget-plan · expense-audit · tax-checklist · invoice-check · loan-compare · insurance-check · savings-plan |
+
+**边界**：`legal` 只做梳理与准备，不替代执业律师；`finance` 管个人收支与工具性事务，不推荐具体金融产品；`invest` 管投资研究与纪律。
+**护栏**：`legal` 必须写"不构成法律意见"；`finance` 必须写"不构成财务建议"（个税类同时写"不构成税务建议"）。
+
+## creative 内容与设计（13）
+
+| 小类 | 管什么 | 命令 |
+|---|---|---|
+| `design`（6） | 设计评审、界面文案、可访问性、设计规范、视觉 brief、原型测试 | design-critique · ux-copy · a11y-audit · style-guide · visual-brief · prototype-plan |
+| `media`（7） | 公众号、小红书、短视频脚本、播客提纲、邮件通讯、一稿多改、标题备选 | wechat-article · xiaohongshu-note · short-video-script · podcast-outline · newsletter · content-repurpose · headline-options |
+
+**边界**：`creative` 面向内容产出与设计协作，`growth/marketing` 面向营销策略与投放转化；`work/writing` 负责通用文字润色。
+**护栏**：`media` 必须写"不夸大"（不标题党、不编造数据、商业合作需标注）。
+
 ## minds 人物与框架（24）
 
 | 小类 | 管什么 | 命令 |
@@ -110,15 +147,15 @@
 3. **规模控制**：每个群组 ≤ 6 个小类；每个小类活跃命令 5–16 条；全库活跃 ≤ 300 条。
 4. **新小类准入**：至少 5 条候选命令才立小类，否则先放进已有小类。
 5. **新群组准入**：至少 2 个小类、15 条候选，且有独立同步场景（否则只是标签）。
-6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest`、`kid`、`disk`、`persona`、`marketing`、`sales`、`framework` 均有护栏关键词，由 lint 强制检查。
-7. **预留不建**：`life`（travel / health / home / shopping）、`affairs`（legal / finance）、`creative`（design / media）、`work` 下的 `speaking` / `people` 按后续批次逐步落地。
+6. **护栏强制**：`[guardrails]` 的键可以是群组（作用于整个群组）或小类（只作用于该小类）；当前 `invest` 群组与 `kid`、`disk`、`persona`、`marketing`、`sales`、`media`、`framework`、`health`、`legal`、`finance` 小类均有护栏关键词，由 lint 强制检查。
+7. **预留不建**：`system/privacy` 小类先记录在案，候选凑够再立。
 
 ## 同步场景示例
 
 ```toml
 [profiles]
-work-laptop = ["dev", "work", "growth", "meta"]          # 工作电脑不装投资与孩子学习
-home        = ["learning", "invest", "system", "minds", "meta", "work"]
+work-laptop = ["dev", "work", "growth", "creative", "meta"]   # 工作电脑不装投资、孩子学习与生活
+home        = ["learning", "invest", "system", "life", "affairs", "minds", "meta", "work"]
 everything  = ["*"]
 ```
 

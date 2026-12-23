@@ -1,20 +1,23 @@
-# onecmd 命令目录（185 条）
+# onecmd 命令目录（245 条）
 
 > 由 `node scripts/lint.mjs --index` 从 `commands/` 自动生成，请勿手改。
 
-**8 个群组 · 23 个小类 · 185 条命令**
+**11 个群组 · 33 个小类 · 245 条命令**
 
 | 群组 | 小类 | 命令数 |
 |---|---|---|
 | `dev` 研发 | `git` · `code` · `debug` · `ops` · `data` · `docs` | 40 |
-| `work` 办公 | `office` · `writing` · `career` | 26 |
+| `work` 办公 | `office` · `writing` · `career` · `speaking` · `people` | 37 |
 | `growth` 商业与营销 | `marketing` · `sales` · `product` | 30 |
 | `learning` 学习 | `kid` · `learn` | 16 |
 | `invest` 投资 | `invest` · `portfolio` | 17 |
 | `system` 电脑 | `disk` · `files` · `env` | 21 |
+| `life` 生活 | `travel` · `health` · `home` · `shopping` | 23 |
+| `affairs` 法务与财务 | `legal` · `finance` | 13 |
+| `creative` 内容与设计 | `design` · `media` | 13 |
 | `minds` 人物与框架 | `persona` · `framework` | 24 |
 | `meta` 元与思维 | `thinking` · `meta` | 11 |
-| **合计** | **23 个小类** | **185** |
+| **合计** | **33 个小类** | **245** |
 
 ## dev 研发
 
@@ -130,6 +133,27 @@
 | `resume` | 按岗位重写简历 | 根据目标岗位 JD 重写简历经历，突出匹配度与可量化结果 | `jd?` | `career` `resume` |
 | `salary-talk` | 谈薪与调薪准备 | 为谈薪、调薪或晋升沟通准备依据、区间、话术与应对方案 | `scene?` | `career` `negotiation` |
 | `self-review` | 绩效自评草稿 | 把一段时间的工作记录写成有证据、有结果的绩效自评 | `period?` `level?` | `career` `review` |
+
+### speaking（5）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `pitch` | 电梯演讲与路演 | 把项目、产品或自己讲成一段 30 秒到 3 分钟的清晰表达 | `subject?` | `speaking` `pitch` `storytelling` |
+| `presentation-review` | 演示复盘 | 从结构、开场、节奏、视觉与收尾评审一次演示并给出改进建议 | `notes?` | `speaking` `review` `presentation` |
+| `qa-prep` | 演讲问答预演 | 预判听众可能提出的问题，准备回答要点与棘手问题的应对 | `topic?` | `speaking` `qa` `preparation` |
+| `speech-draft` | 演讲稿撰写 | 按场合、听众与时长写一篇口语化、有节奏的演讲稿 | `brief?` | `speaking` `speech` `writing` |
+| `storytelling` | 故事化表达 | 用 STAR 或冲突-转折-结果结构把一个经历讲成有感染力的故事 | `story?` | `speaking` `storytelling` `communication` |
+
+### people（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `delegation` | 任务授权 | 把一项任务清楚授权给合适的人，含目标、边界、检查点与资源 | `task?` | `people` `delegation` `management` |
+| `hiring-interview` | 面试评估 | 设计结构化面试问题、评分维度与证据记录，避免凭感觉招人 | `role?` | `people` `hiring` `interview` |
+| `onboarding-plan` | 新人上手计划 | 为新成员制定 30-60-90 天上手计划、学习资源与检查点 | `role?` | `people` `onboarding` `plan` |
+| `performance-review` | 绩效评估与反馈 | 基于事实与目标写一份具体、可沟通的绩效评估与改进建议 | `member?` | `people` `performance` `feedback` |
+| `retro-facilitate` | 复盘会引导 | 设计一次团队复盘的流程、讨论问题、时间安排与行动项跟踪 | `topic?` | `people` `retro` `facilitation` |
+| `team-charter` | 团队协作约定 | 帮团队起草协作约定，明确目标、角色、会议、沟通与决策规则 | `team?` | `people` `team` `charter` |
 
 ## growth 商业与营销
 
@@ -272,6 +296,101 @@
 | `port-check` | 端口占用排查 | 查明某个端口被谁占用，并给出不误伤的释放或换端口建议 | `port` | `env` `network` |
 | `shell-config` | 解释与整理 shell 配置 | 解读 .zshrc 等 shell 配置，找出重复、冲突、拖慢启动的部分并给精简建议 | `file?` | `env` `shell` |
 | `startup-slow` | 开机与启动慢排查 | 排查电脑开机或终端启动慢的原因，给出只读诊断与优化建议 | `target?` | `env` `performance` |
+
+## life 生活
+
+### travel（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `destination-guide` | 目的地玩法调研 | 调研目的地的必去区域、当地美食、交通方式与避坑提示 | `destination?` | `travel` `research` `guide` |
+| `packing-list` | 行李清单 | 按目的地天气、天数与活动类型生成分类行李清单 | `trip?` | `travel` `packing` `checklist` |
+| `travel-budget` | 旅行预算估算 | 为一次旅行估算交通、住宿、餐饮与门票预算，并给出浮动区间 | `trip?` | `travel` `budget` `planning` |
+| `trip-contingency` | 出行应急预案 | 为航班延误、证件丢失、生病等突发情况准备应对清单与联系方式 | `trip?` | `travel` `contingency` `safety` |
+| `trip-plan` | 行程规划 | 按目的地、天数、预算与同行人排出可执行的旅行行程 | `brief?` | `travel` `plan` `itinerary` |
+| `visa-checklist` | 签证材料清单 | 按目的地与出行目的整理签证所需材料清单与办理步骤 | `country?` | `travel` `visa` `checklist` |
+
+### health（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `checkup-report` | 体检报告解读 | 帮用户理解体检报告中的指标含义、异常项与需要复诊的方向 | `report?` | `health` `checkup` `report` |
+| `diet-plan` | 一周饮食搭配 | 按目标、口味与预算给出均衡的一周饮食搭配与采购清单 | `goal?` | `health` `diet` `meal` |
+| `exercise-plan` | 运动计划 | 按目标、基础与时间安排可坚持的每周运动计划 | `goal?` | `health` `exercise` `plan` |
+| `health-habit` | 健康习惯养成 | 选一个小健康习惯，设计触发、记录与复盘的养成计划 | `habit?` | `health` `habit` `plan` |
+| `sleep-plan` | 睡眠改善计划 | 根据作息与睡眠问题给出可执行的睡眠改善步骤与记录方法 | `problem?` | `health` `sleep` `habit` |
+| `symptom-log` | 就诊准备与症状记录 | 帮用户整理症状、时间线与用药记录，便于就诊时向医生描述 | `symptom?` | `health` `visit` `record` |
+
+### home（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `appliance-pick` | 家电选购对比 | 按预算、空间与需求对比家电的关键参数、使用成本与选购要点 | `appliance?` | `home` `appliance` `buying` |
+| `chore-split` | 家务分工表 | 把家庭日常家务拆成清单并制定公平可轮换的分工方案 | `members?` | `home` `family` `chore` |
+| `declutter-plan` | 居家收纳整理方案 | 按区域与使用频率制定可执行的收纳整理步骤与断舍离清单 | `area?` | `home` `declutter` `organize` |
+| `home-repair` | 家居维修排查 | 针对常见家居故障给出安全排查步骤、所需工具与何时该找专业师傅 | `issue?` | `home` `repair` `safety` |
+| `meal-plan` | 一周家常菜谱 | 按人数、口味、预算与时间安排一周家常菜谱与采购清单 | `preference?` | `home` `cooking` `meal-plan` |
+| `moving-plan` | 搬家计划清单 | 为一次搬家制定时间表、打包清单、地址变更与验收事项 | `move?` | `home` `moving` `checklist` |
+
+### shopping（5）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `buying-guide` | 选购决策清单 | 按预算、使用场景与核心需求生成一份选购决策清单与避坑提示 | `product?` | `shopping` `decision` `checklist` |
+| `price-compare` | 比价与选购对比 | 对几款候选商品做价格、参数、售后与口碑的横向对比表 | `product?` | `shopping` `compare` `price` |
+| `review-digest` | 商品评价提炼 | 从商品评价中提炼高频优点、缺点、质量与售后问题，辅助判断 | `reviews?` | `shopping` `reviews` `research` |
+| `subscription-audit` | 订阅与会员体检 | 盘点正在扣费的订阅与会员，评估使用频率并给出保留、降级或取消建议 | `list?` | `shopping` `subscription` `audit` |
+| `warranty-track` | 保修与售后管理 | 整理家电数码等商品的保修期限、凭证与售后流程，并设置到期提醒 | `item?` | `shopping` `warranty` `after-sales` |
+
+## affairs 法务与财务
+
+### legal（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `clause-explain` | 合同条款解读 | 用大白话解释一条合同条款的含义、潜在风险与谈判要点 | `clause?` | `legal` `contract` `explain` |
+| `complaint-letter` | 投诉与维权函 | 针对消费纠纷或服务问题撰写事实清楚、诉求明确的投诉或维权函 | `issue?` | `legal` `complaint` `letter` |
+| `contract-review` | 合同条款审查 | 从权责、付款、违约、知识产权与争议解决角度审查一份合同并标出风险条款 | `contract?` | `legal` `contract` `review` |
+| `dispute-evidence` | 纠纷证据整理 | 梳理一起消费或劳动纠纷的时间线、证据清单与诉求要点 | `dispute?` | `legal` `dispute` `evidence` |
+| `labor-rights` | 劳动权益咨询 | 针对加班、离职、补偿等劳动问题梳理常见规定、沟通步骤与风险点 | `issue?` | `legal` `labor` `rights` |
+| `privacy-policy` | 隐私政策与授权检查 | 梳理一份隐私政策或用户协议中的信息收集、使用、共享与用户权利要点 | `policy?` | `legal` `privacy` `terms` |
+
+### finance（7）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `budget-plan` | 月度预算 | 根据收入、固定支出与目标，制定可执行的月度预算与储蓄分配 | `income?` | `finance` `budget` `plan` |
+| `expense-audit` | 支出体检 | 从账单或分类支出中找出可优化项，给出具体的省钱与调整建议 | `data?` | `finance` `expense` `audit` |
+| `insurance-check` | 保单体检 | 梳理现有保单的保障范围、保额、免赔与缺口，给出补充思路 | `policies?` | `finance` `insurance` `checkup` |
+| `invoice-check` | 发票与报销检查 | 检查发票信息、报销单据与流程是否符合规范，列出缺漏项 | `docs?` | `finance` `invoice` `reimbursement` |
+| `loan-compare` | 贷款方案对比 | 对比不同贷款方案的年化利率、月供、总利息与提前还款条款 | `loans?` | `finance` `loan` `compare` |
+| `savings-plan` | 储蓄与目标计划 | 按财务目标与时间表制定储蓄计划与资金分配方案 | `goal?` | `finance` `savings` `goal` |
+| `tax-checklist` | 个税汇算清单 | 整理个税年度汇算所需的收入、专项附加扣除与材料清单及办理步骤 | `year?` | `finance` `tax` `checklist` |
+
+## creative 内容与设计
+
+### design（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `a11y-audit` | 可访问性检查 | 从对比度、语义结构、键盘操作与读屏体验检查页面的可访问性问题 | `page?` | `design` `accessibility` `audit` |
+| `design-critique` | 设计稿评审 | 从信息层级、可用性、一致性与品牌感评审设计稿并给出修改优先级 | `screen?` | `design` `critique` `review` |
+| `prototype-plan` | 原型与可用性测试计划 | 为一次设计验证制定原型范围、测试任务、观察指标与访谈问题 | `feature?` | `design` `prototype` `usability` |
+| `style-guide` | 设计规范整理 | 把产品的颜色、字体、间距、组件与交互规则整理成可执行的设计规范 | `product?` | `design` `style-guide` `system` |
+| `ux-copy` | 界面文案优化 | 优化按钮、提示、空状态与错误信息的界面文案，让用户看得懂下一步 | `context?` | `design` `ux-copy` `writing` |
+| `visual-brief` | 视觉需求 Brief | 把设计需求整理成设计师可执行的 brief，含目标、风格、尺寸、参考与交付物 | `project?` | `design` `brief` `collaboration` |
+
+### media（7）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `content-repurpose` | 一稿多改 | 把一份长内容拆改写成适配不同平台的多条短内容 | `source?` | `media` `repurpose` `content` |
+| `headline-options` | 标题备选 | 为一个内容生成多组不同风格的标题备选，并标注适用平台与风险 | `content?` | `media` `headline` `copywriting` |
+| `newsletter` | 邮件通讯撰写 | 把一个主题写成有栏目感的邮件通讯，含标题、导语、正文与结尾 | `topic?` | `media` `newsletter` `email` |
+| `podcast-outline` | 播客提纲 | 为一期播客设计主题、分段提纲、提问清单与开场结尾 | `topic?` | `media` `podcast` `outline` |
+| `short-video-script` | 短视频脚本 | 写一份含镜头、台词、字幕与节奏的短视频脚本 | `topic?` | `media` `video` `script` |
+| `wechat-article` | 公众号文章 | 把一个主题写成结构清晰、有开头钩子与行动收尾的公众号文章 | `topic?` | `media` `wechat` `writing` |
+| `xiaohongshu-note` | 小红书笔记 | 按平台语气写一篇真实分享风格的小红书笔记，含标题、正文与话题标签 | `topic?` | `media` `xiaohongshu` `social` |
 
 ## minds 人物与框架
 
