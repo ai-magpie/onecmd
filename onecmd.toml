@@ -14,27 +14,36 @@ targets = ["claude", "codex", "gemini"]
 [groups]
 dev = ["git", "code", "debug", "ops", "data", "docs"]
 work = ["office", "writing", "career"]
+growth = ["marketing", "sales", "product"]
 learning = ["kid", "learn"]
 invest = ["invest", "portfolio"]
 system = ["disk", "files", "env"]
+minds = ["persona", "framework"]
 meta = ["thinking", "meta"]
 
 [group_titles]
 dev = "研发"
 work = "办公"
+growth = "商业与营销"
 learning = "学习"
 invest = "投资"
 system = "电脑"
+minds = "人物与框架"
 meta = "元与思维"
 
 # 同步到不同设备时，只启用对应群组
 [profiles]
-work-laptop = ["dev", "work", "meta"]
-home = ["learning", "invest", "system", "meta", "work"]
+work-laptop = ["dev", "work", "growth", "meta"]
+home = ["learning", "invest", "system", "minds", "meta", "work"]
 everything = ["*"]
 
-# 群组级护栏关键词：lint 会检查每条命令的 Guardrails 是否包含
+# 护栏关键词：lint 会检查每条命令的 Guardrails 是否包含
+# 键可以是群组（作用于群组下所有小类）或小类（只作用于该小类）
 [guardrails]
 invest = ["不构成投资建议"]
 kid = ["不代写"]
 disk = ["只读"]
+persona = ["不冒充"]
+marketing = ["不夸大"]
+sales = ["不夸大"]
+framework = ["不硬套"]

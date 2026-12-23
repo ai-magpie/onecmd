@@ -96,11 +96,11 @@ function lintCommand(file, category, guardrailsByCategory) {
     }
   }
 
-  // 群组级护栏
+  // 护栏（群组级或小类级）
   const guardStart = lines.findIndex((l) => l.trim() === '## Guardrails');
   const guard = guardStart === -1 ? '' : lines.slice(guardStart).join('\n');
   for (const kw of guardrailsByCategory[category] ?? []) {
-    if (!guard.includes(kw)) errors.push(`Guardrails 缺少群组必需表述: "${kw}"`);
+    if (!guard.includes(kw)) errors.push(`Guardrails 缺少必需表述: "${kw}"`);
   }
 
   // 危险模式
@@ -114,22 +114,22 @@ function lintCommand(file, category, guardrailsByCategory) {
 function buildCatalog(cfg, results) {
   const lines = [];
   const groupOrder = Object.keys(cfg.groups);
-  lines.push('# onecmd 命令目录（131 条）');
+  const categoryCount = Object.values(cfg.groups).flat().length;
+  const total = results.length;
+  lines.push(`# onecmd 命令目录（${total} 条）`);
   lines.push('');
   lines.push('> 由 `node scripts/lint.mjs --index` 从 `commands/` 自动生成，请勿手改。');
   lines.push('');
-  lines.push('**6 个群组 · 18 个小类 · 131 条命令**');
+  lines.push(`**${groupOrder.length} 个群组 · ${categoryCount} 个小类 · ${total} 条命令**`);
   lines.push('');
   lines.push('| 群组 | 小类 | 命令数 |');
   lines.push('|---|---|---|');
-  let total = 0;
   for (const g of groupOrder) {
     const cats = cfg.groups[g];
     const n = results.filter((r) => cats.includes(r.category)).length;
-    total += n;
     lines.push(`| \`${g}\` ${cfg.groupTitles[g] ?? ''} | ${cats.map((c) => '`' + c + '`').join(' · ')} | ${n} |`);
   }
-  lines.push(`| **合计** | **${Object.values(cfg.groups).flat().length} 个小类** | **${total}** |`);
+  lines.push(`| **合计** | **${categoryCount} 个小类** | **${total}** |`);
   lines.push('');
   for (const g of groupOrder) {
     lines.push(`## ${g} ${cfg.groupTitles[g] ?? ''}`);
@@ -181,6 +181,14 @@ for (const r of results) {
     seen.get(r.name).errors.push(`命令名重复: 与 commands/${r.category}/${r.name}.md 冲突`);
     r.errors.push(`命令名重复: 与 commands/${seen.get(r.name).category}/${seen.get(r.name).name}.md 冲突`);
   } else seen.set(r.name, r);
+}
+
+// 护栏键必须对应已有群组或小类
+for (const key of Object.keys(cfg.guardrails)) {
+  if (!cfg.groups[key] && !cfg.categoryToGroup[key]) {
+    console.error(`✗ onecmd.toml [guardrails] 的键 "${key}" 既不是群组也不是小类`);
+    failed = true;
+  }
 }
 
 const totalErrors = results.reduce((n, r) => n + r.errors.length, 0);

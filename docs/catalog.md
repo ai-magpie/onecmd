@@ -1,18 +1,20 @@
-# onecmd 命令目录（131 条）
+# onecmd 命令目录（185 条）
 
 > 由 `node scripts/lint.mjs --index` 从 `commands/` 自动生成，请勿手改。
 
-**6 个群组 · 18 个小类 · 131 条命令**
+**8 个群组 · 23 个小类 · 185 条命令**
 
 | 群组 | 小类 | 命令数 |
 |---|---|---|
 | `dev` 研发 | `git` · `code` · `debug` · `ops` · `data` · `docs` | 40 |
 | `work` 办公 | `office` · `writing` · `career` | 26 |
+| `growth` 商业与营销 | `marketing` · `sales` · `product` | 30 |
 | `learning` 学习 | `kid` · `learn` | 16 |
 | `invest` 投资 | `invest` · `portfolio` | 17 |
 | `system` 电脑 | `disk` · `files` · `env` | 21 |
+| `minds` 人物与框架 | `persona` · `framework` | 24 |
 | `meta` 元与思维 | `thinking` · `meta` | 11 |
-| **合计** | **18 个小类** | **131** |
+| **合计** | **23 个小类** | **185** |
 
 ## dev 研发
 
@@ -129,6 +131,53 @@
 | `salary-talk` | 谈薪与调薪准备 | 为谈薪、调薪或晋升沟通准备依据、区间、话术与应对方案 | `scene?` | `career` `negotiation` |
 | `self-review` | 绩效自评草稿 | 把一段时间的工作记录写成有证据、有结果的绩效自评 | `period?` `level?` | `career` `review` |
 
+## growth 商业与营销
+
+### marketing（16）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `aida-copy` | AIDA 营销文案 | 按注意、兴趣、欲望、行动四步写出可投放的营销文案与备选变体 | `product` `channel?` | `marketing` `copywriting` `aida` |
+| `buyer-persona` | 构建用户画像 | 基于已知信息构建可验证的目标用户画像，含场景、痛点与购买动因 | `segment?` | `marketing` `user` `persona` |
+| `campaign-plan` | 策划一次营销活动 | 从目标、人群、卖点到渠道、预算与节奏，产出可执行的营销活动方案 | `brief?` | `marketing` `campaign` `planning` |
+| `campaign-review` | 营销活动复盘 | 基于目标、过程数据与结果，复盘一次营销活动的得失与可复用经验 | `result?` | `marketing` `review` `retrospective` |
+| `channel-plan` | 获客渠道组合 | 按目标人群与业务阶段选择获客渠道，给出预算分配与验证方式 | `stage?` | `marketing` `channel` `growth` |
+| `competitor-scan` | 竞品扫描与机会分析 | 梳理竞品的定位、定价、渠道与打法，输出对比表与差异化机会 | `focus?` | `marketing` `research` `competitor` |
+| `content-calendar` | 内容日历排期 | 按目标与渠道排出一段周期的内容主题、形式与发布节奏 | `period?` `channel?` | `marketing` `content` `calendar` |
+| `email-sequence` | 邮件与私域触达序列 | 设计新客培育或复购触达的邮件序列，含主题、要点与发送节奏 | `goal?` `channel?` | `marketing` `email` `lifecycle` |
+| `funnel-audit` | 转化漏斗诊断 | 按曝光到复购拆解漏斗，定位流失环节并给出可验证的改进实验 | `data?` | `marketing` `analytics` `funnel` |
+| `gtm-plan` | 产品上市计划 | 为新产品或新功能制定上市计划，含目标、信息、渠道、节奏与指标 | `product?` | `marketing` `gtm` `launch` |
+| `kol-brief` | 达人合作 Brief | 把投放目标整理成达人可执行的合作 brief，含卖点、口径与验收标准 | `platform?` | `marketing` `influencer` `brief` |
+| `landing-page` | 落地页文案 | 按首屏、痛点、方案、证据、行动号召结构产出落地页文案 | `product?` | `marketing` `copywriting` `landing-page` |
+| `marketing-metrics` | 营销指标体系 | 为一个营销目标定义北极星指标与过程指标，明确口径、来源与目标值 | `goal?` | `marketing` `metrics` `analytics` |
+| `marketing-mix` | 4P 营销组合设计 | 用 4P 或 7P 框架梳理产品、价格、渠道与推广的组合策略 | `product?` | `marketing` `strategy` `mix` |
+| `pricing-plan` | 定价方案设计 | 结合价值、成本与竞品，给出定价策略、价格档位与验证方法 | `product?` | `marketing` `pricing` `strategy` |
+| `stp` | STP 市场定位 | 用细分、目标市场、定位三步说清面向谁、凭什么被记住 | `market?` | `marketing` `strategy` `positioning` |
+
+### sales（8）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `account-plan` | 大客户经营计划 | 梳理重点客户的决策链、需求、竞争态势与季度经营动作 | `account?` | `sales` `account` `planning` |
+| `case-study` | 客户案例撰写 | 把一次真实合作写成可对外发布的客户案例，含背景、问题、方案与结果 | `client?` | `sales` `case-study` `content` |
+| `cold-email` | 陌生开发邮件 | 针对目标客户写出简短、具体、以对方价值为切入的开发邮件与跟进节奏 | `target?` | `sales` `email` `outreach` |
+| `demo-script` | 产品演示脚本 | 按客户场景设计产品演示流程、讲解要点与常见问题应对 | `scenario?` | `sales` `demo` `script` |
+| `discovery-call` | 需求访谈提纲 | 设计一次销售需求访谈的问题清单、追问路径与信息记录表 | `product?` | `sales` `discovery` `interview` |
+| `objection-handling` | 客户异议应对 | 针对常见客户异议给出理解、澄清、回应与验证的应对话术 | `objection?` | `sales` `objection` `communication` |
+| `proposal-draft` | 方案建议书 | 把客户需求整理成结构清晰的方案建议书，含目标、方案、报价、交付与案例 | `client?` | `sales` `proposal` `document` |
+| `renewal-plan` | 续约与增购计划 | 基于使用数据与客户目标制定续约或增购策略、时间表与风险预案 | `account?` | `sales` `renewal` `retention` |
+
+### product（6）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `experiment-design` | 产品实验设计 | 为一次产品改动设计 A/B 实验，含假设、指标、样本量、周期与判定规则 | `hypothesis?` | `product` `experiment` `analytics` |
+| `prd` | 产品需求文档 | 把想法整理成 PRD，含背景、目标、用户故事、需求范围与验收标准 | `feature?` | `product` `prd` `requirements` |
+| `product-review` | 产品方案评审 | 从用户价值、可行性、成本与风险四方面评审一份产品方案 | `plan?` | `product` `review` `decision` |
+| `roadmap` | 产品路线图 | 根据目标、资源与依赖排出季度路线图，标注假设与调整条件 | `period?` | `product` `roadmap` `planning` |
+| `user-interview` | 用户访谈提纲 | 设计非诱导的用户访谈提纲，并给出记录与洞察提炼方法 | `topic?` | `product` `research` `interview` |
+| `user-story` | 用户故事拆分 | 把需求拆成 INVEST 合格的用户故事与可验证的验收标准 | `epic?` | `product` `agile` `user-story` |
+
 ## learning 学习
 
 ### kid（9）
@@ -223,6 +272,42 @@
 | `port-check` | 端口占用排查 | 查明某个端口被谁占用，并给出不误伤的释放或换端口建议 | `port` | `env` `network` |
 | `shell-config` | 解释与整理 shell 配置 | 解读 .zshrc 等 shell 配置，找出重复、冲突、拖慢启动的部分并给精简建议 | `file?` | `env` `shell` |
 | `startup-slow` | 开机与启动慢排查 | 排查电脑开机或终端启动慢的原因，给出只读诊断与优化建议 | `target?` | `env` `performance` |
+
+## minds 人物与框架
+
+### persona（10）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `buffett` | 巴菲特式买入前检查 | 用能力圈、护城河、管理层与估值纪律审视一项投资 | `company?` | `persona` `invest` `checklist` |
+| `deming` | 戴明 PDCA 改进 | 用 PDCA 与戴明质量管理原则分析流程问题并设计改进实验 | `process?` | `persona` `quality` `improvement` |
+| `drucker` | 德鲁克五问 | 用德鲁克的经典五问审视一项业务、团队或个人工作 | `subject?` | `persona` `management` `strategy` |
+| `jobs` | 乔布斯式产品评审 | 用乔布斯的聚焦、简化与品味标准评审产品、方案或表达 | `subject?` | `persona` `product` `taste` |
+| `munger` | 芒格式多元思维模型 | 用逆向思考与多元思维模型清单排查一个决策的盲区 | `decision?` | `persona` `thinking` `mental-models` |
+| `musk` | 马斯克式第一性原理 | 用第一性原理拆解需求与成本，并按五步工作法给出简化路径 | `problem?` | `persona` `first-principles` `engineering` |
+| `persona-chat` | 与任意人物对话 | 借用指定人物的公开方法论与视角分析问题，并注明这是思维模拟 | `person` `question` | `persona` `thinking` `perspective` |
+| `roundtable` | 人物圆桌讨论 | 召集三位不同风格的人物就同一议题辩论，并汇总共识、分歧与建议 | `topic` `people?` | `persona` `roundtable` `decision` |
+| `socratic` | 苏格拉底式追问 | 通过连续追问澄清定义、证据与假设，帮助想清一个问题 | `topic?` | `persona` `questioning` `thinking` |
+| `taleb` | 塔勒布式反脆弱审视 | 用反脆弱、尾部风险与杠铃策略审视一个决策或方案 | `decision?` | `persona` `risk` `antifragile` |
+
+### framework（14）
+
+| 命令 | 标题 | 解决的一类问题 | 参数 | 标签 |
+|---|---|---|---|---|
+| `bcg-matrix` | BCG 矩阵 | 用市场增长率与相对份额把业务或产品分为明星、金牛、问题与瘦狗 | `portfolio?` | `framework` `strategy` `portfolio` |
+| `business-model-canvas` | 商业模式画布 | 用九宫格梳理客户细分、价值主张、渠道、收入与成本等商业模式要素 | `business?` | `framework` `business` `canvas` |
+| `five-whys` | 五个为什么 | 通过连续追问为什么定位问题根因，并区分直接原因与根本原因 | `problem?` | `framework` `root-cause` `problem-solving` |
+| `issue-tree` | 议题树 | 把复杂问题拆成假设驱动的议题树，标注验证方式与优先级 | `question?` | `framework` `consulting` `problem-solving` |
+| `market-sizing` | 市场规模测算 | 用 TAM/SAM/SOM 与自上而下、自下而上两种方法估算市场空间 | `market?` | `framework` `market` `sizing` |
+| `mckinsey-7s` | 麦肯锡 7S 诊断 | 用战略、结构、制度、风格、人员、技能、共同价值观诊断组织一致性 | `org?` | `framework` `consulting` `organization` |
+| `mece` | MECE 拆解检查 | 用相互独立、完全穷尽原则检查或重构一个问题拆解 | `issue?` | `framework` `thinking` `mece` |
+| `pdca` | PDCA 改进循环 | 用计划、执行、检查、处理四步设计一次流程或工作改进 | `problem?` | `framework` `improvement` `pdca` |
+| `porter-five-forces` | 波特五力分析 | 从供应商、买方、新进入者、替代品与同业竞争分析行业吸引力 | `industry?` | `framework` `strategy` `industry` |
+| `pyramid-principle` | 金字塔原理表达 | 用结论先行、以上统下、归类分组、逻辑递进重构表达 | `content?` | `framework` `writing` `communication` |
+| `risk-matrix` | 风险矩阵 | 用发生概率与影响程度评估风险，给出优先级与应对措施 | `project?` | `framework` `risk` `planning` |
+| `smart` | SMART 目标改写 | 把模糊目标改写成具体、可衡量、可达成、相关、有时限的 SMART 目标 | `goal?` | `framework` `goal` `smart` |
+| `swot` | SWOT 分析 | 用 SWOT 梳理优势、劣势、机会、威胁，并交叉产出策略 | `subject?` | `framework` `strategy` `swot` |
+| `value-chain` | 价值链分析 | 拆解企业主要与支持活动，定位价值创造与成本优势环节 | `company?` | `framework` `strategy` `value-chain` |
 
 ## meta 元与思维
 

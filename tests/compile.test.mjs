@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseToml } from '../src/toml.mjs';
 import { parseFrontmatter, yamlString } from '../src/frontmatter.mjs';
 import { renderVariables, contextSection, buildBody, argumentHint, renderPlain } from '../src/render.mjs';
@@ -181,6 +184,26 @@ test('renderPlain 输出可直接粘贴的提示词', () => {
   assert.match(text, /先只读执行以下命令/);
   assert.match(text, /提交 强调并发修复/);
   assert.doesNotMatch(text, /\{\{/);
+});
+
+test('loadConfig 支持群组级与小类级护栏', () => {
+  const root = mkdtempSync(join(tmpdir(), 'onecmd-config-'));
+  writeFileSync(
+    join(root, 'onecmd.toml'),
+    `[groups]
+dev = ["git", "code"]
+work = ["office"]
+
+[guardrails]
+dev = ["群组护栏"]
+persona = ["小类护栏"]
+`,
+  );
+  const config = loadConfig(root);
+  assert.deepEqual(config.guardrailsByCategory.git, ['群组护栏']);
+  assert.deepEqual(config.guardrailsByCategory.code, ['群组护栏']);
+  assert.deepEqual(config.guardrailsByCategory.persona, ['小类护栏']);
+  assert.equal(config.guardrailsByCategory.office, undefined);
 });
 
 test('TARGETS 元数据完整', () => {
