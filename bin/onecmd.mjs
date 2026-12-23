@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // onecmd CLI：sync / list / show / lint
 
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import os from 'node:os';
-import { loadConfig } from '../src/config.mjs';
-import { loadCommands } from '../src/commands.mjs';
-import { TARGETS, compileCommand } from '../src/compile.mjs';
-import { renderPlain } from '../src/render.mjs';
-import { resolveGroups, resolveTargets, sync } from '../src/sync.mjs';
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import os from "node:os";
+import { loadConfig } from "../src/config.mjs";
+import { loadCommands } from "../src/commands.mjs";
+import { TARGETS, compileCommand } from "../src/compile.mjs";
+import { renderPlain } from "../src/render.mjs";
+import { resolveGroups, resolveTargets, sync } from "../src/sync.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const HELP = `onecmd — 个人命令库
 
@@ -54,36 +54,66 @@ show 选项:
 
 function parseArgs(argv) {
   const out = { _: [], target: [], group: [], category: [], dest: {}, flags: {}, options: {} };
-  const valueFlags = new Set(['target', 'group', 'category', 'profile', 'dest', 'home', 'cwd']);
-  const boolFlags = new Set(['dry-run', 'check', 'prune', 'force', 'source', 'help', 'version', 'json', 'render']);
+  const valueFlags = new Set(["target", "group", "category", "profile", "dest", "home", "cwd"]);
+  const boolFlags = new Set([
+    "dry-run",
+    "check",
+    "prune",
+    "force",
+    "source",
+    "help",
+    "version",
+    "json",
+    "render"
+  ]);
   for (let i = 0; i < argv.length; i++) {
     let token = argv[i];
-    if (token === '-h') token = '--help';
-    if (token === '-v') token = '--version';
-    if (token === '--') {
+    if (token === "-h") token = "--help";
+    if (token === "-v") token = "--version";
+    if (token === "--") {
       out._.push(...argv.slice(i + 1));
       break;
     }
-    if (!token.startsWith('--')) {
+    if (!token.startsWith("--")) {
       out._.push(token);
       continue;
     }
-    const eq = token.indexOf('=');
+    const eq = token.indexOf("=");
     const name = eq === -1 ? token.slice(2) : token.slice(2, eq);
     let value = eq === -1 ? undefined : token.slice(eq + 1);
     if (valueFlags.has(name)) {
       if (value === undefined) value = argv[++i];
       if (value === undefined) throw new Error(`--${name} 需要一个值`);
-      if (name === 'target') out.target.push(...value.split(',').map((s) => s.trim()).filter(Boolean));
-      else if (name === 'group') out.group.push(...value.split(',').map((s) => s.trim()).filter(Boolean));
-      else if (name === 'category') out.category.push(...value.split(',').map((s) => s.trim()).filter(Boolean));
-      else if (name === 'dest') {
-        const idx = value.indexOf('=');
-        if (idx === -1) throw new Error('--dest 需要写成 target=dir，例如 --dest claude=/tmp/commands');
+      if (name === "target")
+        out.target.push(
+          ...value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        );
+      else if (name === "group")
+        out.group.push(
+          ...value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        );
+      else if (name === "category")
+        out.category.push(
+          ...value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        );
+      else if (name === "dest") {
+        const idx = value.indexOf("=");
+        if (idx === -1)
+          throw new Error("--dest 需要写成 target=dir，例如 --dest claude=/tmp/commands");
         const t = value.slice(0, idx).trim();
         const d = value.slice(idx + 1).trim();
-        if (!TARGETS[t]) throw new Error(`--dest 的目标不存在: ${t}（可选：${Object.keys(TARGETS).join(', ')}）`);
-        if (!d) throw new Error('--dest 的目录不能为空');
+        if (!TARGETS[t])
+          throw new Error(`--dest 的目标不存在: ${t}（可选：${Object.keys(TARGETS).join(", ")}）`);
+        if (!d) throw new Error("--dest 的目录不能为空");
         out.dest[t] = d;
       } else out.options[name] = value;
     } else if (boolFlags.has(name)) {
@@ -96,8 +126,8 @@ function parseArgs(argv) {
 }
 
 function displayDir(dir, home) {
-  if (dir === home) return '~';
-  if (dir.startsWith(home + sep)) return '~' + dir.slice(home.length);
+  if (dir === home) return "~";
+  if (dir.startsWith(home + sep)) return "~" + dir.slice(home.length);
   return dir;
 }
 
@@ -113,12 +143,15 @@ function selectCommands(config, commands, args, groups) {
   if (args.category.length) {
     for (const c of args.category) {
       if (!config.categoryToGroup[c]) {
-        throw new Error(`未知小类: ${c}（可选：${Object.keys(config.categoryToGroup).join(', ')}）`);
+        throw new Error(
+          `未知小类: ${c}（可选：${Object.keys(config.categoryToGroup).join(", ")}）`
+        );
       }
     }
   }
   return commands.filter(
-    (c) => groups.includes(c.group) && (args.category.length === 0 || args.category.includes(c.category)),
+    (c) =>
+      groups.includes(c.group) && (args.category.length === 0 || args.category.includes(c.category))
   );
 }
 
@@ -127,8 +160,9 @@ function runSync(args) {
   const targets = resolveTargets(config, args.target);
   const groups = resolveGroups(config, { group: args.group, profile: args.options.profile });
   const selected = selectCommands(config, commands, args, groups);
-  if (selected.length === 0) throw new Error('筛选后没有命令可同步，请检查 --group / --category / --profile');
-  const dryRun = !!args.flags['dry-run'];
+  if (selected.length === 0)
+    throw new Error("筛选后没有命令可同步，请检查 --group / --category / --profile");
+  const dryRun = !!args.flags["dry-run"];
   const check = !!args.flags.check;
   const result = sync({
     config,
@@ -140,12 +174,12 @@ function runSync(args) {
     dryRun,
     check,
     prune: !!args.flags.prune,
-    force: !!args.flags.force,
+    force: !!args.flags.force
   });
 
   console.log(
-    `onecmd sync · 目标 ${targets.join(', ')} · 群组 ${groups.join(', ')} · ${selected.length} 条命令` +
-      (dryRun ? ' · dry-run' : check ? ' · check' : ''),
+    `onecmd sync · 目标 ${targets.join(", ")} · 群组 ${groups.join(", ")} · ${selected.length} 条命令` +
+      (dryRun ? " · dry-run" : check ? " · check" : "")
   );
 
   let totalCreate = 0;
@@ -158,14 +192,15 @@ function runSync(args) {
   for (const s of result.summaries) {
     console.log(`\n[${s.target}] → ${displayDir(s.dir, home)}`);
     for (const a of s.plan) {
-      if (a.type === 'create') console.log(`  + ${a.relPath}`);
-      else if (a.type === 'update') console.log(`  ~ ${a.relPath}`);
-      else if (a.type === 'overwrite') console.log(`  ~ ${a.relPath}（已覆盖本地修改）`);
-      else if (a.type === 'conflict') console.log(`  ! ${a.relPath}（本地已修改，已跳过；--force 可覆盖）`);
+      if (a.type === "create") console.log(`  + ${a.relPath}`);
+      else if (a.type === "update") console.log(`  ~ ${a.relPath}`);
+      else if (a.type === "overwrite") console.log(`  ~ ${a.relPath}（已覆盖本地修改）`);
+      else if (a.type === "conflict")
+        console.log(`  ! ${a.relPath}（本地已修改，已跳过；--force 可覆盖）`);
     }
     for (const p of s.prunes) {
-      if (p.type === 'prune') console.log(`  - ${p.relPath}（已清理）`);
-      else if (p.type === 'prune-keep') console.log(`  ! ${p.relPath}（本地已修改，保留未清理）`);
+      if (p.type === "prune") console.log(`  - ${p.relPath}（已清理）`);
+      else if (p.type === "prune-keep") console.log(`  ! ${p.relPath}（本地已修改，保留未清理）`);
     }
     const { create, update, unchanged, overwrite, conflict } = s.counts;
     const parts = [
@@ -175,9 +210,9 @@ function runSync(args) {
       `未变 ${unchanged}`,
       ...(conflict ? [`冲突 ${conflict}`] : []),
       ...(s.pruned ? [`清理 ${s.pruned}`] : []),
-      ...(s.kept ? [`保留 ${s.kept}`] : []),
+      ...(s.kept ? [`保留 ${s.kept}`] : [])
     ];
-    console.log(`  ${parts.join(' · ')}`);
+    console.log(`  ${parts.join(" · ")}`);
     totalCreate += create;
     totalUpdate += update;
     totalOverwrite += overwrite;
@@ -186,27 +221,27 @@ function runSync(args) {
     totalPruned += s.pruned;
   }
 
-  console.log('');
+  console.log("");
   if (check) {
     if (result.drift) {
-      console.log('✗ 检测到差异：运行 onecmd sync 进行同步');
+      console.log("✗ 检测到差异：运行 onecmd sync 进行同步");
       return 1;
     }
-    console.log('✓ 所有目标均为最新');
+    console.log("✓ 所有目标均为最新");
     return 0;
   }
   if (dryRun) {
-    console.log('（dry-run）以上为计划，未写入任何文件');
+    console.log("（dry-run）以上为计划，未写入任何文件");
     return 0;
   }
   const changed = totalCreate + totalUpdate + totalOverwrite + totalPruned;
   console.log(
     `完成：创建 ${totalCreate} · 更新 ${totalUpdate}` +
-      (totalOverwrite ? ` · 覆盖 ${totalOverwrite}` : '') +
+      (totalOverwrite ? ` · 覆盖 ${totalOverwrite}` : "") +
       ` · 清理 ${totalPruned} · 未变 ${totalUnchanged}` +
-      (totalConflict ? ` · 冲突跳过 ${totalConflict}` : ''),
+      (totalConflict ? ` · 冲突跳过 ${totalConflict}` : "")
   );
-  if (totalConflict) console.log('提示：被跳过的文件是本地修改过的内容，确认后可加 --force 覆盖。');
+  if (totalConflict) console.log("提示：被跳过的文件是本地修改过的内容，确认后可加 --force 覆盖。");
   return 0;
 }
 
@@ -224,21 +259,21 @@ function runList(args) {
           title: c.data.title,
           description: c.data.description,
           args: c.data.args ?? [],
-          tags: c.data.tags ?? [],
+          tags: c.data.tags ?? []
         })),
         null,
-        2,
-      ),
+        2
+      )
     );
     return 0;
   }
   for (const g of groups) {
     const inGroup = selected.filter((c) => c.group === g);
-    console.log(`\n${g} ${config.groupTitles[g] ?? ''}（${inGroup.length}）`);
+    console.log(`\n${g} ${config.groupTitles[g] ?? ""}（${inGroup.length}）`);
     for (const category of config.groups[g]) {
       const items = inGroup.filter((c) => c.category === category);
       if (!items.length) continue;
-      console.log(`  ${category.padEnd(9)} ${items.map((c) => c.name).join('  ')}`);
+      console.log(`  ${category.padEnd(9)} ${items.map((c) => c.name).join("  ")}`);
     }
   }
   console.log(`\n共 ${selected.length} 条命令`);
@@ -248,21 +283,23 @@ function runList(args) {
 function runShow(args) {
   const { commands } = buildContext(args);
   const name = args._[0];
-  if (!name) throw new Error('用法：onecmd show <name> [--target <t> | --source | --render [文本]]');
+  if (!name)
+    throw new Error("用法：onecmd show <name> [--target <t> | --source | --render [文本]]");
   const cmd = commands.find((c) => c.name === name);
   if (!cmd) throw new Error(`未找到命令: ${name}（可用 onecmd list 查看全部）`);
 
   if (args.flags.source) {
-    process.stdout.write(readFileSync(cmd.path, 'utf8'));
+    process.stdout.write(readFileSync(cmd.path, "utf8"));
     return 0;
   }
   if (args.flags.render) {
-    const text = args._[1] ?? '';
+    const text = args._[1] ?? "";
     process.stdout.write(renderPlain(cmd, text));
     return 0;
   }
-  const target = args.target[0] ?? 'claude';
-  if (!TARGETS[target]) throw new Error(`未知目标: ${target}（可选：${Object.keys(TARGETS).join(', ')}）`);
+  const target = args.target[0] ?? "claude";
+  if (!TARGETS[target])
+    throw new Error(`未知目标: ${target}（可选：${Object.keys(TARGETS).join(", ")}）`);
   const out = compileCommand(cmd, target);
   if (!out) {
     throw new Error(`命令 ${name} 未声明同步到目标 ${target}（见其 targets 字段）`);
@@ -272,32 +309,34 @@ function runShow(args) {
 }
 
 function runLint(argv) {
-  const res = spawnSync(process.execPath, [join(ROOT, 'scripts', 'lint.mjs'), ...argv], { stdio: 'inherit' });
+  const res = spawnSync(process.execPath, [join(ROOT, "scripts", "lint.mjs"), ...argv], {
+    stdio: "inherit"
+  });
   return res.status ?? 1;
 }
 
 function main() {
   const argv = process.argv.slice(2);
-  if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') {
+  if (argv.length === 0 || argv[0] === "--help" || argv[0] === "-h" || argv[0] === "help") {
     console.log(HELP);
     return 0;
   }
-  if (argv[0] === '--version' || argv[0] === '-v') {
-    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  if (argv[0] === "--version" || argv[0] === "-v") {
+    const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
     console.log(pkg.version);
     return 0;
   }
   const command = argv[0];
-  if (command === 'lint') return runLint(argv.slice(1));
+  if (command === "lint") return runLint(argv.slice(1));
 
   const args = parseArgs(argv.slice(1));
   if (args.flags.help) {
     console.log(HELP);
     return 0;
   }
-  if (command === 'sync') return runSync(args);
-  if (command === 'list') return runList(args);
-  if (command === 'show') return runShow(args);
+  if (command === "sync") return runSync(args);
+  if (command === "list") return runList(args);
+  if (command === "show") return runShow(args);
   throw new Error(`未知子命令: ${command}（可用：sync / list / show / lint）`);
 }
 

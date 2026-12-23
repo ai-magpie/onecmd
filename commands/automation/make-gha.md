@@ -13,13 +13,16 @@ tags: [automation, github-actions, ci]
 ---
 
 ## Task
+
 为仓库生成一份可直接提交的 GitHub Actions 工作流，做到最小权限、可缓存、可本地复现。
 
 ## Inputs
+
 - 工作流目标：{{args}}（`goal` 必填）
 - 技术栈与版本：`stack` 可选，默认从仓库文件推断（如 package.json / go.mod）
 
 ## Steps
+
 1. 推断或确认项目信息：包管理器、锁文件、测试命令、构建产物、默认分支。
 2. 设计触发条件：`push` / `pull_request` / `workflow_dispatch` / tag，限定分支与路径。
 3. 写工作流：
@@ -32,9 +35,11 @@ tags: [automation, github-actions, ci]
 6. 提醒提交前先审查再运行，尤其是带写权限或发布步骤的工作流。
 
 ## Output
+
 工作流 YAML 全文 → 触发条件与权限说明 → 需替换的占位符 → 本地验证步骤 → 风险点。
 
 ## Guardrails
+
 - 先审查再运行：涉及发布、部署或写权限的步骤需用户确认，不自动提交或触发。
 - 不假装成功：未在 GitHub 上实际运行就不声称已通过，只说明预期结果与验证方式。
 - 不编造数据：不虚构 action 名称、版本号或 secret 名称；不确定时标注需核实。

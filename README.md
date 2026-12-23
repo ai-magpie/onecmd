@@ -23,20 +23,20 @@ onecmd 的做法：
 
 ## 现在有什么
 
-| 群组 | 小类 | 命令数 | 代表命令 |
-|---|---|---|---|
-| `dev` 研发 | git · code · debug · ops · data · docs | 40 | `commit` `review` `trace-error` `incident-runbook` `explain-sql` `design-doc` |
-| `work` 办公 | office · writing · career · speaking · people | 37 | `weekly-report` `meeting-to-todos` `excel-formula` `resume` `pitch` `hiring-interview` |
-| `growth` 商业与营销 | marketing · sales · product | 30 | `campaign-plan` `stp` `aida-copy` `funnel-audit` `cold-email` `prd` |
-| `learning` 学习 | kid · learn | 16 | `explain-kid` `quiz` `wrong-book` `essay-review` `feynman` `flashcards` |
-| `invest` 投资 | invest · portfolio | 17 | `annual-report` `valuation` `stock-thesis` `pre-trade-check` `position-size` `loss-review` |
-| `system` 电脑 | disk · files · env · privacy · automation | 33 | `disk-report` `cleanup-plan` `dup-files` `backup-plan` `env-fix` `secret-audit` `make-script` |
-| `life` 生活 | travel · health · home · shopping | 23 | `trip-plan` `packing-list` `checkup-report` `meal-plan` `price-compare` `subscription-audit` |
-| `affairs` 法务与财务 | legal · finance | 13 | `contract-review` `complaint-letter` `budget-plan` `loan-compare` `tax-checklist` `insurance-check` |
-| `creative` 内容与设计 | design · media | 13 | `design-critique` `ux-copy` `wechat-article` `xiaohongshu-note` `short-video-script` `headline-options` |
-| `output` 文件产出 | doc · sheet · visual · audio · video | 31 | `make-csv` `make-pdf` `make-xlsx` `make-pptx` `make-chart` `make-srt` `make-tts` `video-edit` |
-| `minds` 人物与框架 | persona · framework | 24 | `persona-chat` `jobs` `musk` `munger` `swot` `mckinsey-7s` |
-| `meta` 元与思维 | thinking · meta | 11 | `brainstorm` `decide` `premortem` `handoff` `new-cmd` `repo-onboard` |
+| 群组                  | 小类                                          | 命令数 | 代表命令                                                                                                |
+| --------------------- | --------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------- |
+| `dev` 研发            | git · code · debug · ops · data · docs        | 40     | `commit` `review` `trace-error` `incident-runbook` `explain-sql` `design-doc`                           |
+| `work` 办公           | office · writing · career · speaking · people | 37     | `weekly-report` `meeting-to-todos` `excel-formula` `resume` `pitch` `hiring-interview`                  |
+| `growth` 商业与营销   | marketing · sales · product                   | 30     | `campaign-plan` `stp` `aida-copy` `funnel-audit` `cold-email` `prd`                                     |
+| `learning` 学习       | kid · learn                                   | 16     | `explain-kid` `quiz` `wrong-book` `essay-review` `feynman` `flashcards`                                 |
+| `invest` 投资         | invest · portfolio                            | 17     | `annual-report` `valuation` `stock-thesis` `pre-trade-check` `position-size` `loss-review`              |
+| `system` 电脑         | disk · files · env · privacy · automation     | 33     | `disk-report` `cleanup-plan` `dup-files` `backup-plan` `env-fix` `secret-audit` `make-script`           |
+| `life` 生活           | travel · health · home · shopping             | 23     | `trip-plan` `packing-list` `checkup-report` `meal-plan` `price-compare` `subscription-audit`            |
+| `affairs` 法务与财务  | legal · finance                               | 13     | `contract-review` `complaint-letter` `budget-plan` `loan-compare` `tax-checklist` `insurance-check`     |
+| `creative` 内容与设计 | design · media                                | 13     | `design-critique` `ux-copy` `wechat-article` `xiaohongshu-note` `short-video-script` `headline-options` |
+| `output` 文件产出     | doc · sheet · visual · audio · video          | 31     | `make-csv` `make-pdf` `make-xlsx` `make-pptx` `make-chart` `make-srt` `make-tts` `video-edit`           |
+| `minds` 人物与框架    | persona · framework                           | 24     | `persona-chat` `jobs` `musk` `munger` `swot` `mckinsey-7s`                                              |
+| `meta` 元与思维       | thinking · meta                               | 11     | `brainstorm` `decide` `premortem` `handoff` `new-cmd` `repo-onboard`                                    |
 
 完整清单见 [`docs/catalog.md`](docs/catalog.md)，每条命令的输入、输出与参数一览无余。
 
@@ -56,13 +56,13 @@ node bin/onecmd.mjs sync            # 编译并同步到 claude / codex / gemini
 
 源文件只有一份，`onecmd sync` 把它编译成各家格式、写到各家认的目录，并用 `~/.onecmd/state.json` 记住上次生成了什么。
 
-| 目标 | 放置位置 | 作用域 | 格式要点 |
-|---|---|---|---|
-| `claude` | `~/.claude/commands/<小类>/<name>.md` | 全局 | 保留小类命名空间；`description` + `argument-hint`；`context` 用 `` !`cmd` `` 直接注入 |
-| `codex` | `~/.codex/prompts/<name>.md` | 全局 | 扁平；`description` + `argument-hint`；`context` 改为让模型先只读执行 |
-| `gemini` | `~/.gemini/commands/<name>.toml` | 全局 | 扁平；`description` + `prompt = """..."""`；参数为 `{{args}}` |
-| `cursor` | `.cursor/commands/<name>.md` | 项目 | 纯 Markdown，无 frontmatter；`$ARGUMENTS` |
-| `copilot` | `.github/prompts/<name>.prompt.md` | 项目 | frontmatter 只有 `description`；参数为 `${input:args}` |
+| 目标      | 放置位置                              | 作用域 | 格式要点                                                                              |
+| --------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------- |
+| `claude`  | `~/.claude/commands/<小类>/<name>.md` | 全局   | 保留小类命名空间；`description` + `argument-hint`；`context` 用 `` !`cmd` `` 直接注入 |
+| `codex`   | `~/.codex/prompts/<name>.md`          | 全局   | 扁平；`description` + `argument-hint`；`context` 改为让模型先只读执行                 |
+| `gemini`  | `~/.gemini/commands/<name>.toml`      | 全局   | 扁平；`description` + `prompt = """..."""`；参数为 `{{args}}`                         |
+| `cursor`  | `.cursor/commands/<name>.md`          | 项目   | 纯 Markdown，无 frontmatter；`$ARGUMENTS`                                             |
+| `copilot` | `.github/prompts/<name>.prompt.md`    | 项目   | frontmatter 只有 `description`；参数为 `${input:args}`                                |
 
 缺省只同步全局目标 `claude, codex, gemini`（见 `onecmd.toml` 的 `[sync]`）；`cursor` / `copilot` 是项目级目录，需要显式指定 `--target cursor,copilot` 或 `--target all`。
 
@@ -102,22 +102,27 @@ tags: [debug, daily]
 ---
 
 ## Task
+
 从一条报错出发，定位根因并给出最小修复。
 
 ## Inputs
+
 - 报错文本与完整堆栈、相关代码或文件
 - 补充信息：{{args}}
 
 ## Steps
+
 1. 拆解报错：错误类型、消息、栈顶业务帧、关键参数值。
 2. 打开相关代码与调用链，确认数据从哪来、在哪一步不满足预期。
 3. 列出不超过 3 个根因假设，按可能性排序，每个写清证据与验证方法。
-…
+   …
 
 ## Output
+
 报错摘要 → 根因假设表 → 确认的根因 → 最小修复 → 防复发建议。
 
 ## Guardrails
+
 - 不把最后一条错误当根因，不跳过验证直接下结论。
 - 修改代码只限与根因相关的部分，不通过吞异常来"消除"报错。
 ```
@@ -152,7 +157,23 @@ onecmd/
 │   ├── taxonomy.md        # 群组与小类
 │   └── catalog.md         # 自动生成的完整命令目录
 ├── package.json
+├── package-lock.json      # 仅锁定 Prettier，运行时仍零依赖
+├── .editorconfig          # 全仓排版基线（UTF-8 / LF / 2 空格）
+├── .gitattributes         # 强制 LF 检出，避免 Windows CRLF
+├── .prettierrc.json5      # Prettier 3 固定选项（含 proseWrap: preserve）
+├── .prettierignore        # 生成物 docs/catalog.md 不交给 Prettier
 └── .github/workflows/ci.yml
+```
+
+## 格式与校验
+
+编辑器和格式化工具的配置与 `ai-magpie/magpie` 对齐：`.editorconfig` 统一 UTF-8、LF、末尾换行、2 空格缩进；`.gitattributes` 强制 LF 检出，避免 Windows 下 CRLF 引发全仓格式报错；`.prettierrc.json5` 固定 Prettier 3 的选项（`proseWrap: "preserve"`，中文段落不硬折行，Markdown 行尾两个空格的换行语法由 `[*.md] trim_trailing_whitespace = false` 保留）。`docs/catalog.md` 由 `lint --index` 生成，列在 `.prettierignore` 中，避免两套格式化规则互相冲突。
+
+```bash
+npm ci              # 仅安装开发依赖 Prettier；CLI 与命令本身仍零第三方依赖
+npm run format      # prettier --write .
+npm run format:check
+npm run check       # lint + format:check + test，CI 执行的就是这一条
 ```
 
 ## 新增一条命令
@@ -160,8 +181,8 @@ onecmd/
 1. **过准入三问**：每周至少用一次？输入能一句话说清？输出有固定形状？任一为否就别建。
 2. **查重**：`docs/catalog.md` 里已有相似命令时，改进已有的，不新建。
 3. **建文件**：`commands/<小类>/<name>.md`，或直接让 AI 用 `/new-cmd` 生成。
-4. **过校验**：`node scripts/lint.mjs`，零问题再提交。
-5. **刷新目录**：`node scripts/lint.mjs --index`，把 `docs/catalog.md` 一起提交。
+4. **过校验**：`npm run check`（lint + 格式 + 测试），零问题再提交。
+5. **刷新目录**：`npm run index`，把更新后的 `docs/catalog.md` 一起提交。
 
 ## 文档
 

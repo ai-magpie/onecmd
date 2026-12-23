@@ -6,25 +6,25 @@ function parseScalar(v) {
   if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
     return v
       .slice(1, -1)
-      .replace(/\\(["\\ntr])/g, (_, c) => ({ n: '\n', t: '\t', r: '\r', '"': '"', '\\': '\\' })[c]);
+      .replace(/\\(["\\ntr])/g, (_, c) => ({ n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\" })[c]);
   }
   if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1);
-  if (v === 'true') return true;
-  if (v === 'false') return false;
+  if (v === "true") return true;
+  if (v === "false") return false;
   return v;
 }
 
 export function parseFrontmatter(text) {
-  if (!text.startsWith('---\n')) throw new Error('缺少开头的 --- frontmatter');
-  const end = text.indexOf('\n---\n', 4);
-  if (end === -1) throw new Error('frontmatter 没有闭合的 ---');
-  const fmLines = text.slice(4, end).split('\n');
+  if (!text.startsWith("---\n")) throw new Error("缺少开头的 --- frontmatter");
+  const end = text.indexOf("\n---\n", 4);
+  if (end === -1) throw new Error("frontmatter 没有闭合的 ---");
+  const fmLines = text.slice(4, end).split("\n");
   const body = text.slice(end + 5);
   const data = {};
   let i = 0;
   while (i < fmLines.length) {
     const line = fmLines[i];
-    if (!line.trim() || line.trim().startsWith('#')) {
+    if (!line.trim() || line.trim().startsWith("#")) {
       i++;
       continue;
     }
@@ -35,16 +35,16 @@ export function parseFrontmatter(text) {
     }
     const key = kv[1];
     const rest = kv[2].trim();
-    if (rest.startsWith('[') && rest.endsWith(']')) {
+    if (rest.startsWith("[") && rest.endsWith("]")) {
       data[key] = rest
         .slice(1, -1)
-        .split(',')
+        .split(",")
         .map((s) => parseScalar(s))
-        .filter((s) => s !== '');
+        .filter((s) => s !== "");
       i++;
       continue;
     }
-    if (rest !== '') {
+    if (rest !== "") {
       data[key] = parseScalar(rest);
       i++;
       continue;
@@ -83,5 +83,7 @@ export function parseFrontmatter(text) {
 
 // 生成 YAML 双引号字符串（用于编译输出的 frontmatter）
 export function yamlString(value) {
-  return '"' + String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+  return (
+    '"' + String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n") + '"'
+  );
 }

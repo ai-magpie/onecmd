@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parseToml } from './toml.mjs';
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseToml } from "./toml.mjs";
 
 export function loadConfig(root) {
-  const raw = parseToml(readFileSync(join(root, 'onecmd.toml'), 'utf8'));
+  const raw = parseToml(readFileSync(join(root, "onecmd.toml"), "utf8"));
   const groups = raw.groups ?? {};
   const categoryToGroup = {};
   for (const [group, categories] of Object.entries(groups)) {
@@ -27,6 +27,6 @@ export function loadConfig(root) {
     profiles: raw.profiles ?? {},
     guardrails: raw.guardrails ?? {},
     guardrailsByCategory,
-    categoryToGroup,
+    categoryToGroup
   };
 }

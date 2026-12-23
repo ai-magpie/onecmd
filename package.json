@@ -23,7 +23,13 @@
     "lint": "node scripts/lint.mjs --check-index",
     "index": "node scripts/lint.mjs --index",
     "test": "node --test",
-    "sync:dry": "node bin/onecmd.mjs sync --dry-run"
+    "sync:dry": "node bin/onecmd.mjs sync --dry-run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run test"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   },
   "license": "MIT"
 }

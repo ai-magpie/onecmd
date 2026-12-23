@@ -13,12 +13,15 @@ tags: [output, sheet, xlsx]
 ---
 
 ## Task
+
 把数据生成一个打开就能用的 Excel 工作簿，而不是把 CSV 改个后缀。
 
 ## Inputs
+
 - 数据来源、sheet 划分、输出路径与格式要求：{{args}}
 
 ## Steps
+
 1. 确认输出路径与 sheet 规划：每个 sheet 放什么数据、列名与类型。
 2. 检查可用工具：openpyxl、xlsxwriter、pandas 或 LibreOffice，记录可用项。
 3. 生成工作簿：表头加粗与底色、合理列宽、冻结首行、必要时开启筛选。
@@ -28,9 +31,11 @@ tags: [output, sheet, xlsx]
 7. 工具不可用时明确说明并降级输出 CSV 文件，不谎报已生成 xlsx。
 
 ## Output
+
 sheet 结构 → 使用的工具 → 文件路径 → 校验结果 → 降级说明（如有）。
 
 ## Guardrails
+
 - 不假装成功：无法生成 xlsx 时说明原因并交付 CSV，不谎报成功。
 - 不编造数据与公式结果；缺失值保持为空或标注。
 - 不覆盖已有文件，除非用户明确同意；注意敏感数据脱敏。

@@ -1,0 +1,7 @@
+# 生成物：由 scripts/lint.mjs --index 决定格式，prettier 不要改写，
+# 否则 npm run format 会与 lint --check-index 互相打架。
+docs/catalog.md
+
+# 依赖与系统文件（Prettier 3 默认跟随 .gitignore，这里显式兜一层）
+node_modules/
+.DS_Store

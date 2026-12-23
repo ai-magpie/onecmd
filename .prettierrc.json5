@@ -1,0 +1,14 @@
+// 显式固定当前依赖的 Prettier 3 默认值：大版本若更改默认值，只改这里而不会静默引发全仓 diff。
+// 与 ai-magpie/magpie 保持一致；本项目无 astro 文件，故不加载 astro 插件。
+{
+  semi: true,
+  singleQuote: false,
+  tabWidth: 2,
+  useTabs: false,
+  bracketSpacing: true,
+  arrowParens: "always",
+  endOfLine: "lf",
+  trailingComma: "none",
+  printWidth: 100,
+  proseWrap: "preserve"
+}
